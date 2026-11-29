@@ -92,7 +92,7 @@ export default function AdminKonselorPage() {
       setErrors({});
       setFilter("semua");
       setHighlight(created.id);
-      toast({ title: "Akun konselor ditambahkan", description: `Undangan login SSO dikirim ke ${created.email}.` });
+      toast({ title: "Akun konselor ditambahkan", description: `Undangan login dikirim ke ${created.email}.` });
     } catch (err) {
       if (err instanceof ApiError && err.fields) setErrors(err.fields);
       toast({ kind: "error", title: "Gagal menambahkan konselor", description: pesanError(err) });
@@ -130,7 +130,7 @@ export default function AdminKonselorPage() {
     <div className="flex flex-col gap-8">
       <PageTitle
         title="Kelola akun konselor"
-        description="Tambahkan konselor ULKT fakultas atau ULTKSP. Konselor masuk memakai SSO UB dengan email yang didaftarkan di sini."
+        description="Tambahkan konselor ULKT fakultas atau ULTKSP. Konselor masuk dengan akun Google UB memakai email yang didaftarkan di sini."
       />
 
       {/* Statistik */}
@@ -204,7 +204,7 @@ export default function AdminKonselorPage() {
               <FieldError id="e-email" msg={errors.email} />
             ) : (
               <p id="h-email" className="text-small text-ink-soft">
-                Dipakai untuk login SSO. Undangan dikirim ke email ini.
+                Harus email UB (…@ub.ac.id); dipakai untuk login. Undangan dikirim ke email ini.
               </p>
             )}
           </div>

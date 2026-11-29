@@ -8,7 +8,7 @@ import { BulletList, IconCircle, NumberCircle, PageTitle } from "@/components/sh
 export const metadata: Metadata = { title: "Panduan" };
 
 const LANGKAH = [
-  { t: "Masuk dengan akun UB", d: "Login lewat SSO UB. Email disimpan dalam bentuk tersamar dan tidak bisa dihubungkan tim pengembang dengan laporanmu." },
+  { t: "Masuk dengan akun UB", d: "Login dengan akun Google email UB (…@ub.ac.id atau …@student.ub.ac.id). Email di luar domain UB otomatis ditolak. Email disimpan dalam bentuk tersamar dan tidak bisa dihubungkan tim pengembang dengan laporanmu." },
   { t: "Pilih jalurmu", d: "Ingin didengar dulu? Chat dengan konselor unit tanpa membuat laporan. Ingin melapor? Lanjut ke langkah berikutnya." },
   { t: "Pilih fakultas dan konselor", d: "Daftar konselor mengikuti fakultasmu, lengkap dengan ketersediaan hari ini. Pilih satu yang membuatmu nyaman." },
   { t: "Isi laporan bertahap", d: "Kejadian, bukti (hingga 3), dan saksi (hingga 3). Semua bisa disimpan sebagai draf dan diubah sebelum dikirim." },

@@ -20,11 +20,33 @@ Dokumen ini menjelaskan endpoint yang dipanggil frontend. Semua tipe ada di
 > Privasi (PRD N1): enkripsi isi laporan, bukti, pesan; email login disimpan
 > sebagai hash; akses dicatat di log audit. Frontend tidak pernah menyimpan token.
 
-## Auth (F3)
+## Auth (F3) — OAuth dengan filter domain `ub.ac.id`
+
+Login memakai OAuth 2.0 / OpenID Connect (default Google, karena email UB memakai Google Workspace), **bukan** SSO UB.
+Backend Go wajib menyaring email setelah callback:
+
+- Email diambil dari ID token / userinfo, dan `email_verified` harus `true`.
+- Domain (bagian setelah `@`, huruf kecil) harus `ub.ac.id` **atau berakhiran** `.ub.ac.id`
+  (`student.ub.ac.id`, `filkom.ub.ac.id`, …). Tolak `ub.ac.id.evil.com`, `fakeub.ac.id`, dll.
+- Parameter `hd` Google hanya petunjuk tampilan, **jangan** dijadikan satu-satunya filter.
+- Peran: email terdaftar sebagai konselor/admin → peran itu; selain itu → `mahasiswa`.
+
+Kode `error` saat redirect ke `/login?error=…` (ditampilkan frontend, lihat `src/app/login/page.tsx`):
+
+| Kode | Kapan |
+| --- | --- |
+| `domain_not_allowed` | Email di luar `ub.ac.id` |
+| `email_not_verified` | `email_verified = false` |
+| `access_denied` | Pengguna membatalkan di halaman provider (diteruskan dari provider) |
+| `account_inactive` | Akun konselor berstatus `nonaktif` |
+| `session_expired` | `state` tidak cocok / kedaluwarsa |
+| lainnya | Pesan umum "Login belum berhasil" |
+
 
 | Method | Path | Keterangan |
 | --- | --- | --- |
-| GET | `/auth/sso/login?next=/beranda` | Redirect ke SSO UB. Setelah callback, set cookie sesi lalu redirect ke `next` (validasi: hanya path internal). |
+| GET | `/auth/oauth/login?next=/beranda` | Redirect ke halaman persetujuan OAuth (Google). Simpan `next` + `state` (anti-CSRF) + PKCE. |
+| GET | `/auth/oauth/callback?code=…&state=…` | Tukar `code` → token, ambil email, **saring domain**, set cookie sesi, redirect ke `{FRONTEND_URL}{next}` (validasi: hanya path internal). Gagal → redirect ke `{FRONTEND_URL}/login?error=<kode>`. |
 | GET | `/auth/me` | `SessionUser` atau 401 |
 | POST | `/auth/logout` | Hapus sesi, 204 |
 
@@ -177,7 +199,7 @@ Hanya untuk sesi ber-`role` **admin** (backend wajib menolak peran lain dengan 4
 | Method | Path | Body / Respons |
 | --- | --- | --- |
 | GET | `/admin/counselors` | `CounselorAccount[]` — urut terbaru dulu |
-| POST | `/admin/counselors` | `NewCounselorInput` → `CounselorAccount` (201). Backend membuat akun peran konselor yang terikat ke email SSO tersebut, lalu mengirim email undangan. Status awal `"diundang"` |
+| POST | `/admin/counselors` | `NewCounselorInput` → `CounselorAccount` (201). Backend membuat akun peran konselor yang terikat ke email UB tersebut, lalu mengirim email undangan. Status awal `"diundang"` |
 | PATCH | `/admin/counselors/{id}` | `{ "status": "aktif" \| "nonaktif" }` → `CounselorAccount` |
 
 ```json
@@ -196,4 +218,4 @@ Aturan:
 - Validasi (ulangi di backend): nama ≥ 3 huruf; email berakhiran `ub.ac.id` (boleh subdomain fakultas); `dailyQuota` 1–8.
   Gagal → 422 `{ "error": { "code": "validation_failed", "fields": { "email": "…" } } }`.
 - Email sudah dipakai → 409 `{ "error": { "code": "email_taken", "fields": { "email": "Email ini sudah dipakai akun konselor lain." } } }`.
-- `status`: `"diundang"` berubah otomatis jadi `"aktif"` saat login SSO pertama. `"nonaktif"` = tidak bisa login dan **tidak boleh** dikembalikan oleh `GET /faculties/{id}/counselors`; tiket yang sudah berjalan tetap bisa dibuka unit.
+- `status`: `"diundang"` berubah otomatis jadi `"aktif"` saat login OAuth pertama. `"nonaktif"` = tidak bisa login dan **tidak boleh** dikembalikan oleh `GET /faculties/{id}/counselors`; tiket yang sudah berjalan tetap bisa dibuka unit.

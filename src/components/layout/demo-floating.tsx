@@ -22,7 +22,7 @@ export function PrototypeBadge({ className }: { className?: string }) {
 
 const DEMO_TARGET = { konselor: "/konselor", mahasiswa: "/beranda", admin: "/admin" } as const;
 
-/** Tombol/Lihat sebagai … - pojok kiri bawah (khusus demo, ganti peran tanpa SSO). */
+/** Tombol/Lihat sebagai … - pojok kiri bawah (khusus demo, ganti peran tanpa login OAuth). */
 export function DemoRoleSwitch({ to, className }: { to: keyof typeof DEMO_TARGET; className?: string }) {
   if (!config.demoMode || !config.useMock) return null;
   const label = `Lihat sebagai ${to}`;

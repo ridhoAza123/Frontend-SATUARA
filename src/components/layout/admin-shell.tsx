@@ -9,6 +9,7 @@ import { DemoRoleSwitch, PrototypeBadge } from "./demo-floating";
 import { Logo } from "./logo";
 import { FloatingHeader } from "./navbars";
 import { ProfileMenu } from "./profile-menu";
+import { ThemeToggle } from "./theme-toggle";
 
 /** Kerangka halaman admin: navbar kaca melayang + penjaga akses peran admin. */
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -28,7 +29,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <ShieldCheck className="size-3.5" /> Admin
           </span>
         </div>
-        {user?.role === "admin" && <ProfileMenu />}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+          {user?.role === "admin" && <ProfileMenu />}
+        </div>
       </FloatingHeader>
 
       <main className="container-page pt-8 pb-28">

@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { backendApi } from "@/backend";
 import type { WitnessSignInfo, WitnessSignPayload } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { db, delay, persist } from "@/lib/mock/store";
@@ -14,7 +13,7 @@ export const witnessService = {
       const status = db().witnessTokens[token] ?? "aktif";
       return delay({ status, expiresAt: null });
     }
-    return api.get<WitnessSignInfo>(endpoints.witness.sign(token));
+    return backendApi.witness.check(token);
   },
 
   async sign(token: string, payload: WitnessSignPayload): Promise<void> {
@@ -25,6 +24,6 @@ export const witnessService = {
       persist();
       return delay(undefined, 500);
     }
-    await api.post(endpoints.witness.sign(token), payload);
+    await backendApi.witness.sign(token, payload);
   },
 };

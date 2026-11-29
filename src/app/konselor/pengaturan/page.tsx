@@ -120,7 +120,7 @@ export default function PengaturanPage() {
         <InitialAvatar name={c?.name} className="size-16 [&>span]:text-h2" />
         <div className="relative flex-1">
           <p className="text-h3 font-semibold text-navy">{c?.name ?? "Konselor"}</p>
-          <p className="text-ink-soft">{c?.unit ?? "-"} · data dari SSO UB</p>
+          <p className="text-ink-soft">{c?.unit ?? "-"} · data dari akun UB</p>
         </div>
         <Badge variant={form.accepting ? "selesai" : "menunggu"} className="relative">
           {form.accepting ? "Menerima laporan baru" : "Penerimaan dijeda"}
@@ -263,7 +263,7 @@ export default function PengaturanPage() {
         <Textarea value={form.greeting} onChange={(e) => set({ greeting: e.target.value })} maxLength={500} className="min-h-28" />
         <div className="flex flex-col gap-2">
           <p className="text-small text-ink-soft">Pratinjau di chat pelapor</p>
-          <div className="max-w-[440px] rounded-2xl border border-shield bg-[#f3f9ff] px-4 py-3 text-ink">{form.greeting || "…"}</div>
+          <div className="max-w-[440px] rounded-2xl border border-shield bg-[#f3f9ff] dark:bg-ice-blue px-4 py-3 text-ink">{form.greeting || "…"}</div>
         </div>
       </Section>
 

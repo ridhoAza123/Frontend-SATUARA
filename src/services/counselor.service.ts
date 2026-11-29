@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { backendApi } from "@/backend";
 import type { CaseStage, TicketDetail, TicketRow, TicketSummary } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { db, delay, nowIso, persist, type MockCase } from "@/lib/mock/store";
@@ -53,7 +52,7 @@ export const counselorService = {
         nearDeadline: rows.filter((r) => r.nearDeadline).length,
       });
     }
-    return api.get<TicketSummary>(endpoints.counselor.summary);
+    return backendApi.counselor.summary();
   },
 
   async tickets(stage?: CaseStage): Promise<TicketRow[]> {
@@ -65,7 +64,7 @@ export const counselorService = {
         .sort(sortTickets);
       return delay(rows);
     }
-    return api.get<TicketRow[]>(endpoints.counselor.tickets, { query: { stage } });
+    return backendApi.counselor.tickets(stage);
   },
 
   async ticket(code: string): Promise<TicketDetail | null> {
@@ -75,7 +74,7 @@ export const counselorService = {
       const { counselorId: _c, ownerIsDemoStudent: _o, stageHistory: _s, ...rest } = c;
       return delay({ ...rest, ...toRow(c) });
     }
-    return api.get<TicketDetail>(endpoints.counselor.ticket(code));
+    return backendApi.counselor.ticket(code);
   },
 
   async updateStage(code: string, stage: CaseStage): Promise<TicketDetail> {
@@ -93,6 +92,6 @@ export const counselorService = {
       }
       return (await counselorService.ticket(code))!;
     }
-    return api.patch<TicketDetail>(endpoints.counselor.stage(code), { stage });
+    return backendApi.counselor.updateStage(code, stage);
   },
 };

@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { backendApi } from "@/backend";
 import type { ChatMessage, Conversation, SenderRole } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { db, delay, nowIso, persist } from "@/lib/mock/store";
@@ -43,7 +42,7 @@ export const chatService = {
         .sort((a, b) => (b.lastMessage?.sentAt ?? "").localeCompare(a.lastMessage?.sentAt ?? ""));
       return delay(list);
     }
-    return api.get<Conversation[]>(endpoints.chat.conversations);
+    return backendApi.chat.conversations();
   },
 
   /** Mulai (atau ambil) percakapan "ingin didengar dulu" dengan ULTKSP. */
@@ -58,7 +57,7 @@ export const chatService = {
       }
       return delay(mockConversation(c.id)!);
     }
-    return api.post<Conversation>(endpoints.chat.startListening);
+    return backendApi.chat.startListening();
   },
 
   async messages(conversationId: string, after?: string): Promise<ChatMessage[]> {
@@ -68,7 +67,7 @@ export const chatService = {
         120,
       );
     }
-    return api.get<ChatMessage[]>(endpoints.chat.messages(conversationId), { query: { after } });
+    return backendApi.chat.messages(conversationId, after);
   },
 
   async send(conversationId: string, body: string, as: SenderRole): Promise<ChatMessage> {
@@ -81,7 +80,7 @@ export const chatService = {
       return delay(msg, 150);
     }
     // Backend menentukan pengirim dari sesi; `as` hanya dipakai mode simulasi.
-    return api.post<ChatMessage>(endpoints.chat.messages(conversationId), { body: text });
+    return backendApi.chat.send(conversationId, text);
   },
 
   /**
@@ -108,6 +107,6 @@ export const chatService = {
       persist();
       return;
     }
-    await api.post(endpoints.chat.read(conversationId));
+    await backendApi.chat.markRead(conversationId);
   },
 };

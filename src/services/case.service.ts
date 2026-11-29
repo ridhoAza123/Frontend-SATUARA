@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { backendApi } from "@/backend";
 import type { CaseSummary } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { db, delay, type MockCase } from "@/lib/mock/store";
@@ -24,7 +23,7 @@ function toSummary(c: MockCase): CaseSummary {
 export const caseService = {
   async list(): Promise<CaseSummary[]> {
     if (config.useMock) return delay(db().cases.filter((c) => c.ownerIsDemoStudent).map(toSummary));
-    return api.get<CaseSummary[]>(endpoints.cases.list);
+    return backendApi.cases.list();
   },
 
   async detail(code: string): Promise<CaseSummary | null> {
@@ -32,6 +31,6 @@ export const caseService = {
       const c = db().cases.find((x) => x.code === code && x.ownerIsDemoStudent);
       return delay(c ? toSummary(c) : null);
     }
-    return api.get<CaseSummary>(endpoints.cases.detail(code));
+    return backendApi.cases.detail(code);
   },
 };

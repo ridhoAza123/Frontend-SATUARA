@@ -9,6 +9,21 @@ export const config = {
   apiBaseUrl: (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, ""),
   /** Prefix versi API di backend Go. */
   apiPrefix: "/api/v1",
+  /**
+   * Gaya nama field yang DIKIRIM ke backend Go: "camel" (facultyId, default kontrak)
+   * atau "snake" (faculty_id). Response selalu diterima dalam gaya apa pun.
+   */
+  apiCase: (process.env.NEXT_PUBLIC_API_CASE === "snake" ? "snake" : "camel") as "camel" | "snake",
+  /** Batas waktu satu request (ms). */
+  apiTimeoutMs: Number(process.env.NEXT_PUBLIC_API_TIMEOUT_MS) || 15000,
+  /** Nama penyedia OAuth yang ditampilkan di tombol login, mis. "Google" atau "Microsoft". */
+  oauthProviderName: process.env.NEXT_PUBLIC_OAUTH_PROVIDER_NAME || "Google",
+  /**
+   * Domain email yang boleh masuk. Subdomain ikut diizinkan
+   * (ub.ac.id → @ub.ac.id, @student.ub.ac.id, @filkom.ub.ac.id, …).
+   * Ini hanya untuk tampilan; penyaringan sebenarnya WAJIB di backend Go.
+   */
+  allowedEmailDomain: (process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN || "ub.ac.id").replace(/^[@.]/, "").toLowerCase(),
   wsUrl: process.env.NEXT_PUBLIC_WS_URL ?? "",
   sessionCookie: process.env.NEXT_PUBLIC_SESSION_COOKIE ?? "satuara_session",
   demoMode: process.env.NEXT_PUBLIC_DEMO_MODE !== "false",

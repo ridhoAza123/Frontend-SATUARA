@@ -20,11 +20,18 @@ export function Logo({
 }) {
   const img =
     variant === "full" ? (
-      <Image src="/brand/logo-full.webp" alt="SATUARA - Satu Pintu, Setiap Suara Berarti" width={776} height={229} priority={priority} className={cn("h-14 w-auto self-start object-contain", className)} />
+      <>
+        <Image src="/brand/logo-full.webp" alt="SATUARA - Satu Pintu, Setiap Suara Berarti" width={776} height={229} priority={priority} className={cn("h-14 w-auto self-start object-contain dark:hidden", className)} />
+        {/* Versi mode gelap: teks navy dicerahkan, perisai & "ARA" tetap berwarna. */}
+        <Image src="/brand/logo-full-dark.webp" alt="SATUARA - Satu Pintu, Setiap Suara Berarti" width={776} height={229} priority={priority} className={cn("hidden h-14 w-auto self-start object-contain dark:block", className)} />
+      </>
     ) : variant === "mark" ? (
       <Image src="/brand/logo-mark.png" alt="SATUARA" width={242} height={229} priority={priority} className={cn("h-12 w-auto self-start object-contain", className)} />
     ) : (
-      <Image src="/brand/logo-horizontal.png" alt="SATUARA" width={869} height={229} priority={priority} className={cn("h-11 w-auto self-start object-contain", className)} />
+      <>
+        <Image src="/brand/logo-horizontal.png" alt="SATUARA" width={869} height={229} priority={priority} className={cn("h-11 w-auto self-start object-contain dark:hidden", className)} />
+        <Image src="/brand/logo-horizontal-dark.png" alt="SATUARA" width={869} height={229} priority={priority} className={cn("hidden h-11 w-auto self-start object-contain dark:block", className)} />
+      </>
     );
   if (!href) return img;
   return (

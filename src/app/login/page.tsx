@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { DemoRoleSwitch, PrototypeBadge } from "@/components/layout/demo-floating";
 import { EmergencyStrip } from "@/components/layout/emergency-strip";
 import { Logo } from "@/components/layout/logo";
@@ -12,7 +12,48 @@ import { PrivacyNote } from "@/components/shared/privacy-note";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
 import { config } from "@/lib/config";
+import { allowedDomainHint } from "@/lib/email-domain";
 import { authService } from "@/services";
+
+/**
+ * Kode error yang dikirim backend lewat redirect ke /login?error=<kode>
+ * setelah callback OAuth gagal. Kode lain jatuh ke pesan umum.
+ */
+const LOGIN_ERRORS: Record<string, { title: string; body: string }> = {
+  domain_not_allowed: {
+    title: "Email ini tidak bisa dipakai",
+    body: `SATUARA hanya menerima akun email resmi UB (${allowedDomainHint}). Keluar dari akun pribadimu di jendela login, lalu pilih akun UB.`,
+  },
+  email_not_verified: {
+    title: "Email belum terverifikasi",
+    body: "Penyedia login belum memverifikasi email ini. Gunakan akun email UB yang aktif.",
+  },
+  access_denied: {
+    title: "Login dibatalkan",
+    body: "Kamu menutup atau menolak izin login. Tidak apa-apa, coba lagi kapan pun kamu siap.",
+  },
+  account_inactive: {
+    title: "Akun dinonaktifkan",
+    body: "Akun ini sedang tidak aktif. Hubungi admin unit layanan bila menurutmu ini keliru.",
+  },
+  session_expired: {
+    title: "Waktu login habis",
+    body: "Proses login terlalu lama atau tautannya sudah dipakai. Silakan coba lagi.",
+  },
+};
+const LOGIN_ERROR_FALLBACK = { title: "Login belum berhasil", body: "Terjadi kendala saat masuk. Coba lagi sebentar lagi." };
+
+/** Logo "G" Google (warna resmi), hanya dipakai bila penyedia OAuth = Google. */
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" className="size-5 shrink-0 rounded-full bg-white p-0.5">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
 
 /** Hanya izinkan redirect internal (cegah open redirect). */
 function safeNext(raw: string | null, fallback: string) {
@@ -26,6 +67,9 @@ function LoginCard() {
   const { user, loading } = useSession();
   const [busy, setBusy] = useState(false);
   const next = safeNext(params.get("next"), "/beranda");
+  const errorCode = params.get("error");
+  const loginError = errorCode ? (LOGIN_ERRORS[errorCode] ?? LOGIN_ERROR_FALLBACK) : null;
+  const provider = config.oauthProviderName;
 
   useEffect(() => {
     if (loading || !user) return;
@@ -37,17 +81,33 @@ function LoginCard() {
       <Logo href="/" />
       <h1 className="text-h2 font-semibold text-ink">Masuk ke SATUARA</h1>
       <PrivacyNote>Email login disimpan dalam bentuk tersamar. Tim pengembang tidak bisa menghubungkan identitasmu dengan laporan.</PrivacyNote>
-      <Button
-        className="w-full"
-        disabled={busy}
-        onClick={() => {
-          setBusy(true);
-          authService.startSsoLogin(next);
-        }}
-      >
-        {busy && <Loader2 className="size-5 animate-spin" />}
-        Masuk dengan akun UB (SSO)
-      </Button>
+
+      {loginError && (
+        <div role="alert" className="flex animate-fade-in gap-3 rounded-xl border border-emergency/25 bg-emergency-bg p-4 text-small">
+          <AlertCircle className="mt-0.5 size-5 shrink-0 text-emergency" />
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold text-emergency">{loginError.title}</p>
+            <p className="text-ink">{loginError.body}</p>
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-2">
+        <Button
+          className="w-full"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            authService.startOAuthLogin(next);
+          }}
+        >
+          {busy ? <Loader2 className="size-5 animate-spin" /> : provider.toLowerCase() === "google" && <GoogleMark />}
+          Masuk dengan {provider}
+        </Button>
+        <p className="text-center text-caption text-ink-soft">
+          Hanya akun email resmi UB ({allowedDomainHint}) yang bisa masuk.
+        </p>
+      </div>
       {config.useMock && (
         <div className="flex flex-col gap-1">
           <p className="text-caption font-medium text-ink-soft">Simulasi: login sungguhan belum tersambung.</p>
@@ -57,6 +117,13 @@ function LoginCard() {
             className="w-fit cursor-pointer text-caption font-semibold text-on-soft underline-offset-2 hover:underline"
           >
             Masuk sebagai admin (simulasi)
+          </button>
+          <button
+            type="button"
+            onClick={() => router.replace(`/login?error=domain_not_allowed&next=${encodeURIComponent(next)}`)}
+            className="w-fit cursor-pointer text-caption font-semibold text-on-soft underline-offset-2 hover:underline"
+          >
+            Coba login dengan email non-UB (simulasi penolakan)
           </button>
         </div>
       )}

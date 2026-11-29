@@ -180,7 +180,7 @@ function PaneKonselor() {
             className={cn(
               "stagger flex animate-slide-in-right items-center gap-3 rounded-xl border p-3",
               c.on ? "border-primary bg-purple-tint" : "border-line",
-              c.full && "bg-[#f6f6f9] opacity-70",
+              c.full && "bg-[#f6f6f9] dark:bg-white/5 opacity-70",
             )}
           >
             <span className="flex size-10 items-center justify-center rounded-full bg-soft-purple font-semibold text-on-soft">{c.i}</span>

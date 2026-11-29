@@ -124,7 +124,7 @@ export default function PilihKonselorPage() {
                     className={cn(
                       "flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-6 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
                       active ? "border-primary bg-surface" : "border-line bg-surface hover:border-soft-purple",
-                      full && "cursor-not-allowed bg-[#f6f6f9] hover:border-line",
+                      full && "cursor-not-allowed bg-[#f6f6f9] dark:bg-white/5 hover:border-line",
                     )}
                   >
                     <div className="flex w-full items-start justify-between">

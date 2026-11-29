@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { backendApi } from "@/backend";
 import type { Counselor, Faculty } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { db, delay } from "@/lib/mock/store";
@@ -18,7 +17,7 @@ export const facultyService = {
       const extra = demoCounselorSlotsToday() > 0 ? 0 : -1; // Dewi (FILKOM) sedang tidak tersedia
       return delay(db().faculties.map((f) => (f.id === "filkom" ? { ...f, availableCounselors: Math.max(0, f.availableCounselors + extra) } : f)));
     }
-    return api.get<Faculty[]>(endpoints.faculties.list);
+    return backendApi.faculties.list();
   },
 
   /** F7 - konselor yang tersedia untuk fakultas (termasuk ULTKSP) beserta kuota hari ini */
@@ -30,7 +29,7 @@ export const facultyService = {
           .map(withLiveQuota),
       );
     }
-    return api.get<Counselor[]>(endpoints.faculties.counselors(facultyId));
+    return backendApi.faculties.counselors(facultyId);
   },
 
   async counselor(id: string): Promise<Counselor | null> {
@@ -38,6 +37,6 @@ export const facultyService = {
       const c = db().counselors.find((x) => x.id === id);
       return delay(c ? withLiveQuota(c) : null, 50);
     }
-    return api.get<Counselor>(endpoints.counselors.detail(id));
+    return backendApi.counselors.detail(id);
   },
 };

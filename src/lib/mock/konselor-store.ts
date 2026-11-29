@@ -50,7 +50,7 @@ function seed(): KonselorDb {
     audit: [
       { id: "au3", action: "Membuka detail tiket", target: "SAT-0012", at: ago(14), device: "Chrome · Windows" },
       { id: "au2", action: "Mengubah tahap menjadi Divalidasi", target: "SAT-0011", at: ago(60 * 26), device: "Chrome · Windows" },
-      { id: "au1", action: "Masuk lewat SSO UB", target: null, at: ago(60 * 27), device: "Chrome · Windows" },
+      { id: "au1", action: "Masuk dengan akun Google UB", target: null, at: ago(60 * 27), device: "Chrome · Windows" },
     ],
   };
 }

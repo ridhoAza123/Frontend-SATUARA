@@ -4,8 +4,13 @@
  */
 export const endpoints = {
   auth: {
-    /** GET - redirect ke SSO UB, lalu backend set cookie sesi dan redirect balik ke ?next= */
-    ssoLogin: "/auth/sso/login",
+    /**
+     * GET ?next=/beranda - backend redirect ke halaman persetujuan OAuth (Google).
+     * Setelah callback (/auth/oauth/callback), backend menyaring email harus
+     * …@ub.ac.id / subdomainnya, set cookie sesi, lalu redirect ke `next`.
+     * Bila ditolak: redirect ke /login?error=<kode> (lihat app/login/page.tsx).
+     */
+    oauthLogin: "/auth/oauth/login",
     me: "/auth/me",
     logout: "/auth/logout",
   },

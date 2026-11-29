@@ -59,7 +59,7 @@ export function ProfileSummary({ user, className }: { user: SessionUser; classNa
       <InitialAvatar name={c?.name} initials={c ? undefined : user.initials} className="size-11" />
       <div className="min-w-0">
         <p className="truncate font-semibold text-ink">{c ? c.name : ROLE_LABEL[user.role]}</p>
-        <p className="truncate text-small text-ink-soft">{c ? c.unit : "Login via SSO UB"}</p>
+        <p className="truncate text-small text-ink-soft">{c ? c.unit : "Login via akun Google UB"}</p>
       </div>
     </div>
   );

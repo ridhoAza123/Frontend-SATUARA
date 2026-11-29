@@ -31,7 +31,7 @@ Semua nama dan data di contoh ini **fiktif** (mode simulasi).
                          └──────┬───────┘
               ┌─────────────────┼──────────────────┐
               ▼                 ▼                  ▼
-         /panduan          /login (SSO UB)    /saksi/[token]  ← link email, tanpa akun
+         /panduan          /login (OAuth akun UB)    /saksi/[token]  ← link email, tanpa akun
                                 │
           ┌─────────────────────┼──────────────────────┐
           ▼ mahasiswa           ▼ konselor             ▼ admin
@@ -44,7 +44,7 @@ Semua nama dan data di contoh ini **fiktif** (mode simulasi).
        └─ /kasus → /kasus/[kode]  (tahap + chat dengan konselor)
 ```
 
-Peran ditentukan backend setelah login SSO. `/login` mengarahkan otomatis: mahasiswa → `next` (default `/beranda`), konselor → `/konselor`, admin → `/admin`.
+Peran ditentukan backend setelah login OAuth (email …ub.ac.id). `/login` mengarahkan otomatis: mahasiswa → `next` (default `/beranda`), konselor → `/konselor`, admin → `/admin`.
 
 ---
 
@@ -85,7 +85,7 @@ Ponsel (menu terbuka, kartu melayang di atas konten)
    │  Panduan                     │
    │ ──────────────────────────── │
    │ (RA) Akun mahasiswa          │
-   │      Login via SSO UB        │
+   │      Login via akun Google UB        │
    │ ⎋ Keluar akun                │
    └──────────────────────────────┘
 ```
@@ -95,11 +95,11 @@ Ponsel (menu terbuka, kartu melayang di atas konten)
 ```
                                    ┌────────────────────────────────┐
                                    │ (RA)  Akun mahasiswa           │
-                                   │       Login via SSO UB         │
+                                   │       Login via akun Google UB         │
                                    │ ┌────────────────────────────┐ │
-                                   │ │🛡 Namamu tidak ditampilkan. │ │
-                                   │ │  Email login disimpan       │ │
-                                   │ │  tersamar.                  │ │
+                                   │ │🛡 Namamu tidak ditampilkan │ │
+                                   │ │  Email login disimpan      │ │
+                                   │ │  tersamar.                 │ │
                                    │ └────────────────────────────┘ │
                                    │ ────────────────────────────── │
                                    │  Beranda                       │
@@ -123,7 +123,7 @@ Tutup dengan klik di luar atau `Esc`. Navigasi item dengan ↑/↓. Keluar akun 
 
 ```
  ( 👤 Lihat sebagai konselor )                         ( Prototipe · Data simulasi )
-   └ kiri bawah, ganti peran tanpa SSO                   └ kanan bawah, label wajib PRD
+   └ kiri bawah, ganti peran tanpa OAuth                   └ kanan bawah, label wajib PRD
 ```
 
 ---
@@ -235,7 +235,7 @@ Tutup dengan klik di luar atau `Esc`. Navigasi item dengan ↑/↓. Keluar akun 
 │            │ │  bentuk tersamar. Tim pengembang│ │            │
 │            │ │  tidak bisa menghubungkan…      │ │            │
 │            │ └────────────────────────────────┘ │            │
-│            │ [   Masuk dengan akun UB (SSO)   ] │            │
+│            │ [ G  Masuk dengan Google         ] │            │
 │            │                                    │            │
 │            │ Simulasi: login sungguhan belum    │ ← hanya    │
 │            │ tersambung.                        │   mode     │
@@ -641,7 +641,7 @@ Atur ketersediaan, kuota sesi, dan cara SATUARA menghubungimu.
 
 ### 7.1 Kelola akun konselor `/admin`
 
-Diakses peran **admin** (login SSO, atau "Masuk sebagai admin (simulasi)" di halaman login).
+Diakses peran **admin** (login OAuth, atau "Masuk sebagai admin (simulasi)" di halaman login).
 
 **Desktop**
 
@@ -650,7 +650,7 @@ Diakses peran **admin** (login SSO, atau "Masuk sebagai admin (simulasi)" di hal
    │ 🛡 SATUARA (🛡 Admin)                                              (AD)▾ │
    ╰──────────────────────────────────────────────────────────────────────────╯
 Kelola akun konselor
-Tambahkan konselor ULKT fakultas atau ULTKSP. Konselor masuk memakai SSO UB
+Tambahkan konselor ULKT fakultas atau ULTKSP. Konselor masuk dengan akun Google UB
 dengan email yang didaftarkan di sini.
 
 ┌ Total konselor ┐ ┌ Aktif ──────┐ ┌ Menunggu login pertama ┐ ┌ Nonaktif ───┐
@@ -665,7 +665,7 @@ dengan email yang didaftarkan di sini.
 │ ░░ mis. Dewi Anggraini, M.Psi.░│  │                        sesi/hari       [Nonaktifkan] │
 │ Email resmi UB                 │  ├──────────────────────────────────────────────────────┤
 │ ✉ ░░ nama@ub.ac.id ░░░░░░░░░░░ │  │ (DA) Dewi Anggraini    ULKT FILKOM     (Aktif)       │
-│ Dipakai untuk login SSO.       │  │      dewi.anggraini@…  Fak. Ilmu Kom.  [Nonaktifkan] │
+│ Harus …@ub.ac.id, untuk login. │  │      dewi.anggraini@…  Fak. Ilmu Kom.  [Nonaktifkan] │
 │ Unit penempatan                │  ├──────────────────────────────────────────────────────┤
 │ [ Pilih unit              ▾ ]  │  │ (BS) Bima Santoso      ULKT FILKOM     (Nonaktif)    │
 │   ULTKSP · tingkat universitas │  │      bima.santoso@…    Fak. Ilmu Kom.  [ Aktifkan ]  │
@@ -712,11 +712,11 @@ dengan email yang didaftarkan di sini.
 | Unit belum dipilih | *"Pilih unit penempatan."* |
 | Kuota di luar 1–8 | tombol −/+ dinonaktifkan di batas |
 | Email sudah terdaftar (409) | *"Email ini sudah dipakai akun konselor lain."* + toast merah |
-| Berhasil | Toast *"Akun konselor ditambahkan · Undangan login SSO dikirim ke …"*, formulir di-reset, baris baru disorot |
+| Berhasil | Toast *"Akun konselor ditambahkan · Undangan login dikirim ke …"*, formulir di-reset, baris baru disorot |
 | Nonaktifkan | Toast *"… dinonaktifkan · tidak bisa login dan tidak tampil ke pelapor baru"* |
 | Aktifkan kembali | Toast *"… diaktifkan kembali"* |
 
-Status akun: **Aktif** (hijau) · **Diundang** (kuning, belum pernah login SSO) · **Nonaktif** (abu, tidak tampil ke pelapor).
+Status akun: **Aktif** (hijau) · **Diundang** (kuning, belum pernah login) · **Nonaktif** (abu, tidak tampil ke pelapor).
 Endpoint: `GET/POST /admin/counselors`, `PATCH /admin/counselors/{id}`.
 
 ---

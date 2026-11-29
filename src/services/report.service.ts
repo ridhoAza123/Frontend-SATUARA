@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { backendApi } from "@/backend";
 import type { DraftUpdate, EvidenceFile, ReportDraft, SubmitReportResult } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { db, delay, nowIso, persist } from "@/lib/mock/store";
@@ -31,7 +30,7 @@ function emptyDraft(): ReportDraft {
 export const reportService = {
   async getDraft(): Promise<ReportDraft | null> {
     if (config.useMock) return delay(db().draft, 100);
-    return api.get<ReportDraft | null>(endpoints.reports.draft);
+    return backendApi.reports.getDraft();
   },
 
   /** Buat/perbarui draf (upsert). */
@@ -42,7 +41,7 @@ export const reportService = {
       persist();
       return delay(d.draft, 150);
     }
-    return api.put<ReportDraft>(endpoints.reports.draft, update);
+    return backendApi.reports.saveDraft(update);
   },
 
   async discardDraft(): Promise<void> {
@@ -51,7 +50,7 @@ export const reportService = {
       persist();
       return delay(undefined, 100);
     }
-    await api.delete(endpoints.reports.draft);
+    await backendApi.reports.discardDraft();
   },
 
   /** Unggah bukti ke slot 1-3 (multipart/form-data: slot, file). */
@@ -74,10 +73,7 @@ export const reportService = {
       persist();
       return delay(ev, 500);
     }
-    const form = new FormData();
-    form.set("slot", String(slot));
-    form.set("file", file);
-    return api.post<EvidenceFile>(endpoints.reports.evidence, form);
+    return backendApi.reports.uploadEvidence(slot, file);
   },
 
   async deleteEvidence(id: string): Promise<void> {
@@ -87,7 +83,7 @@ export const reportService = {
       persist();
       return delay(undefined, 150);
     }
-    await api.delete(endpoints.reports.evidenceItem(id));
+    await backendApi.reports.deleteEvidence(id);
   },
 
   /** Kirim draf menjadi tiket ke konselor terpilih. */
@@ -127,6 +123,6 @@ export const reportService = {
       void payload;
       return delay({ caseCode: code }, 600);
     }
-    return api.post<SubmitReportResult>(endpoints.reports.submit, payload);
+    return backendApi.reports.submit(payload);
   },
 };

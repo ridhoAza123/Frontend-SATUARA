@@ -3,7 +3,7 @@ import type { Role } from "@/lib/api/types";
 
 /**
  * Hanya untuk MODE SIMULASI. Pada backend sungguhan, cookie sesi di-set oleh
- * Go sebagai httpOnly setelah login SSO, sehingga JavaScript tidak bisa
+ * Go sebagai httpOnly setelah login OAuth, sehingga JavaScript tidak bisa
  * membacanya (dan memang tidak perlu).
  */
 const ROLE_COOKIE = "satuara_demo_role";

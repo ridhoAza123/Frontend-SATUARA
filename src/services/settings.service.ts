@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { backendApi } from "@/backend";
 import type { AuditEntry, CounselorSettings } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { delay } from "@/lib/mock/store";
@@ -9,7 +8,7 @@ import { addAudit, kdb, kpersist } from "@/lib/mock/konselor-store";
 export const settingsService = {
   async get(): Promise<CounselorSettings> {
     if (config.useMock) return delay(kdb().settings, 150);
-    return api.get<CounselorSettings>(endpoints.counselor.settings);
+    return backendApi.counselor.settings();
   },
 
   async update(next: CounselorSettings): Promise<CounselorSettings> {
@@ -26,12 +25,12 @@ export const settingsService = {
       kpersist();
       return delay(k.settings, 350);
     }
-    return api.put<CounselorSettings>(endpoints.counselor.settings, next);
+    return backendApi.counselor.saveSettings(next);
   },
 
   async audit(): Promise<AuditEntry[]> {
     if (config.useMock) return delay(kdb().audit, 150);
-    return api.get<AuditEntry[]>(endpoints.counselor.audit);
+    return backendApi.counselor.auditLog();
   },
 
   async revokeOtherSessions(): Promise<void> {
@@ -40,6 +39,6 @@ export const settingsService = {
       kpersist();
       return delay(undefined, 500);
     }
-    await api.post(endpoints.counselor.revokeSessions);
+    await backendApi.auth.revokeOtherSessions();
   },
 };

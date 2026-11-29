@@ -1,5 +1,4 @@
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { backendApi } from "@/backend";
 import type { CounselorSettings, ScheduleSlot, ScheduleWeek, SlotUpdate } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { addDays, fromYmd, jamLabel, labelHariPanjang } from "@/lib/date";
@@ -42,7 +41,7 @@ function mockWeek(weekStart: string): ScheduleWeek {
 export const scheduleService = {
   async week(weekStart: string): Promise<ScheduleWeek> {
     if (config.useMock) return delay(mockWeek(weekStart), 200);
-    return api.get<ScheduleWeek>(endpoints.counselor.schedule, { query: { weekStart } });
+    return backendApi.counselor.schedule(weekStart);
   },
 
   async updateSlot(id: string, update: SlotUpdate): Promise<ScheduleSlot> {
@@ -81,6 +80,6 @@ export const scheduleService = {
       kpersist();
       return delay({ id, date, time, status: update.status, caseCode: update.caseCode ?? null, mode: update.mode ?? null, note: update.note ?? null }, 250);
     }
-    return api.put<ScheduleSlot>(endpoints.counselor.slot(id), update);
+    return backendApi.counselor.updateSlot(id, update);
   },
 };

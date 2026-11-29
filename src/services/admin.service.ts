@@ -1,11 +1,8 @@
-import { api, ApiError } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
+import { ApiError, backendApi } from "@/backend";
 import type { CounselorAccount, CounselorAccountStatus, NewCounselorInput } from "@/lib/api/types";
 import { config } from "@/lib/config";
+import { isAllowedEmail } from "@/lib/email-domain";
 import { db, delay, nowIso, persist } from "@/lib/mock/store";
-
-/** Email staf UB (termasuk subdomain fakultas, mis. nama@filkom.ub.ac.id). */
-export const UB_EMAIL = /^[a-z0-9._%+-]+@([a-z0-9-]+\.)*ub\.ac\.id$/i;
 
 export const QUOTA_MIN = 1;
 export const QUOTA_MAX = 8;
@@ -19,7 +16,8 @@ export function unitFor(facultyId: string) {
 export function validateNewCounselor(input: NewCounselorInput): Record<string, string> {
   const e: Record<string, string> = {};
   if (input.name.trim().length < 3) e.name = "Nama minimal 3 huruf.";
-  if (!UB_EMAIL.test(input.email.trim())) e.email = "Gunakan email resmi UB (…@ub.ac.id).";
+  // Sama dengan penyaringan login OAuth: hanya …@ub.ac.id atau subdomainnya.
+  if (!isAllowedEmail(input.email)) e.email = "Gunakan email resmi UB (…@ub.ac.id). Hanya email ini yang bisa login.";
   if (!input.facultyId) e.facultyId = "Pilih unit penempatan.";
   if (!Number.isInteger(input.dailyQuota) || input.dailyQuota < QUOTA_MIN || input.dailyQuota > QUOTA_MAX)
     e.dailyQuota = `Kuota harian ${QUOTA_MIN}–${QUOTA_MAX} sesi.`;
@@ -57,10 +55,10 @@ export function isCounselorInactiveMock(id: string) {
 export const adminService = {
   async counselors(): Promise<CounselorAccount[]> {
     if (config.useMock) return delay(mockList());
-    return api.get<CounselorAccount[]>(endpoints.admin.counselors);
+    return backendApi.admin.counselors();
   },
 
-  /** Tambah akun konselor. Backend mengirim undangan ke email tersebut; status "diundang" sampai login SSO pertama. */
+  /** Tambah akun konselor. Backend mengirim undangan ke email tersebut; status "diundang" sampai login pertama dengan akun Google UB. */
   async create(input: NewCounselorInput): Promise<CounselorAccount> {
     const clean = { ...input, name: input.name.trim().replace(/\s+/g, " "), email: input.email.trim().toLowerCase() };
     const fields = validateNewCounselor(clean);
@@ -78,7 +76,7 @@ export const adminService = {
       persist();
       return delay(mockList().find((a) => a.id === id)!, 500);
     }
-    return api.post<CounselorAccount>(endpoints.admin.counselors, clean);
+    return backendApi.admin.createCounselor(clean);
   },
 
   async setStatus(id: string, status: Exclude<CounselorAccountStatus, "diundang">): Promise<CounselorAccount> {
@@ -91,6 +89,6 @@ export const adminService = {
       persist();
       return delay(mockList().find((a) => a.id === id)!, 300);
     }
-    return api.patch<CounselorAccount>(endpoints.admin.counselor(id), { status });
+    return backendApi.admin.setCounselorStatus(id, status);
   },
 };

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * Token desain diambil dari file SATUARA.figcraft (halaman "00 Fondasi").
@@ -60,6 +60,41 @@
   --border: var(--border-subtle);
   --input: var(--border-input);
   --ring: var(--brand-primary);
+}
+
+/*
+ * Mode gelap: hanya token yang ditimpa, sehingga seluruh kelas utilitas
+ * (bg-surface, text-ink, border-line, dst.) otomatis ikut berganti.
+ * Kelas `.dark` dipasang pada <html> oleh skrip tema di app/layout.tsx.
+ */
+.dark {
+  color-scheme: dark;
+
+  --bg-page: #11121d;
+  --bg-surface: #1a1c2c;
+  --brand-soft-purple: #3b3274;
+  --brand-purple-tint: #242046;
+  --brand-lavender: #6c5fc4;
+  --brand-ice-blue: #14304a;
+  --brand-blue-deco: #3d6fa6;
+  --brand-sky: #5a8fcc;
+  --brand-shield: #26425f;
+  --brand-navy: #cdd5f0;
+  --brand-primary: #7a69e6;
+  --brand-primary-pressed: #6a58d8;
+  --brand-primary-on-soft: #c8bcff;
+  --info-blue: #82b8ee;
+  --text-primary: #e8eaf5;
+  --text-secondary: #a6acc2;
+  --border-input: #5c6279;
+  --border-subtle: #2d2f49;
+  --support-emergency: #f2917a;
+  --support-emergency-bg: #3a1f19;
+  --status-success: #74d19c;
+  --status-success-bg: #15301f;
+  --status-pending: #f1b75e;
+  --status-pending-bg: #33270e;
+  --status-pending-border: #5b4518;
 }
 
 @theme inline {
@@ -151,6 +186,22 @@
       radial-gradient(1100px 520px at 0% 0%, rgb(221 214 254 / 0.38), transparent 60%),
       radial-gradient(900px 520px at 100% 35%, rgb(224 242 254 / 0.55), transparent 60%);
     background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(1100px 520px at 0% 0%, rgb(109 91 208 / 0.16), transparent 60%),
+      radial-gradient(900px 520px at 100% 35%, rgb(31 95 153 / 0.18), transparent 60%);
+  }
+  /* Transisi halus saat berganti tema (dimatikan oleh prefers-reduced-motion di bawah). */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease,
+      fill 0.35s ease !important;
   }
   ::selection {
     background: var(--brand-soft-purple);
@@ -339,6 +390,9 @@
     background-size: 400% 100%;
     animation: var(--animate-shimmer);
   }
+  .dark .bg-shimmer {
+    background-image: linear-gradient(90deg, var(--brand-purple-tint) 25%, #2f2a5a 37%, var(--brand-purple-tint) 63%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -490,6 +544,12 @@ html:has(.bumper[data-bumper="on"]) [data-landing] * {
   }
   .bg-brand-wash-soft {
     background-image: linear-gradient(100deg, rgb(237 233 254 / 0.7), rgb(224 242 254 / 0.7));
+  }
+  .dark .bg-brand-wash {
+    background-image: linear-gradient(100deg, #241f4a 0%, #221f44 35%, #182b44 70%, #14304a 100%);
+  }
+  .dark .bg-brand-wash-soft {
+    background-image: linear-gradient(100deg, rgb(36 31 74 / 0.7), rgb(20 48 74 / 0.7));
   }
   /* Garis tipis bergradasi di bawah navbar */
   .brand-hairline {

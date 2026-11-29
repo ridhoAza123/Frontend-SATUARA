@@ -23,7 +23,7 @@ export function Footer() {
             <svg aria-hidden viewBox="0 0 40 32" className="mb-1 h-7 w-9 text-sky md:mr-2">
               <path d="M8 22 4 6M18 20l6-14M26 26l10-6" stroke="currentColor" strokeWidth="5" strokeLinecap="round" fill="none" />
             </svg>
-            <blockquote className="text-h3 font-medium text-[#283d6f] italic md:text-right md:text-h2">
+            <blockquote className="text-h3 font-medium text-[#283d6f] dark:text-navy italic md:text-right md:text-h2">
               &ldquo;Setiap Suara Berarti,
               <br />
               Dan Setiap Orang Berhak Bersuara.&rdquo;

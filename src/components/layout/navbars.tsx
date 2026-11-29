@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { Loader2, LogOut, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 import { ProfileMenu, ProfileSummary, useLogout } from "./profile-menu";
 import { PUBLIC_NAV, STUDENT_NAV } from "@/lib/constants";
 import { useSession } from "@/hooks/use-session";
@@ -69,17 +70,43 @@ export const glass = {
  * Navbar melayang (floating glass). Header transparan; hanya kapsul & panel menu
  * yang bisa diklik agar konten di sisi kiri/kanan tetap bisa disentuh.
  */
-export function FloatingHeader({ children, mobile, className }: { children: React.ReactNode; mobile?: React.ReactNode; className?: string }) {
+export function FloatingHeader({
+  children,
+  mobile,
+  className,
+  shrinkOnScroll,
+}: {
+  children: React.ReactNode;
+  mobile?: React.ReactNode;
+  className?: string;
+  /** Kapsul mengecil (lebih ramping & pendek) saat halaman di-scroll, dipakai di landing page. */
+  shrinkOnScroll?: boolean;
+}) {
   const scrolled = useScrolled();
+  const compact = shrinkOnScroll && scrolled;
   return (
-    <header className={cn("pointer-events-none sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4", className)}>
+    <header
+      data-compact={compact || undefined}
+      className={cn(
+        "group/nav pointer-events-none sticky top-0 z-30 px-3 transition-[padding] duration-500 ease-soft sm:px-4",
+        compact ? "pt-2 sm:pt-2.5" : "pt-3 sm:pt-4",
+        className,
+      )}
+    >
       <div
         className={cn(
           "pointer-events-auto relative mx-auto w-full rounded-full border transition-[max-width,background-color,box-shadow,border-color] duration-500 ease-soft",
-          scrolled ? cn("max-w-[1120px]", glass.raised) : cn("max-w-[1232px]", glass.rest),
+          compact ? cn("max-w-[960px]", glass.raised) : scrolled ? cn("max-w-[1120px]", glass.raised) : cn("max-w-[1232px]", glass.rest),
         )}
       >
-        <div className="flex h-16 items-center justify-between gap-4 pr-2 pl-5 sm:pl-6">{children}</div>
+        <div
+          className={cn(
+            "flex items-center justify-between gap-4 pr-2 pl-5 transition-[height,padding] duration-500 ease-soft sm:pl-6",
+            compact ? "h-[52px] sm:pl-5" : "h-16",
+          )}
+        >
+          {children}
+        </div>
       </div>
       {mobile && (
         <div
@@ -131,6 +158,7 @@ export function PublicNavbar() {
         : null;
   return (
     <FloatingHeader
+      shrinkOnScroll
       mobile={
         open && (
           <div className="animate-fade-in border-t border-line bg-surface px-4 py-3 lg:hidden">
@@ -145,11 +173,12 @@ export function PublicNavbar() {
         )
       }
     >
-      <Logo priority />
+      <Logo priority className="transition-[height] duration-500 ease-soft group-data-[compact]/nav:h-8" />
       <NavLinks items={PUBLIC_NAV} pathname={pathname} />
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <ThemeToggle />
         {home && (
-          <Button asChild shape="pill" className="hidden sm:inline-flex">
+          <Button asChild shape="pill" className="hidden transition-[height,padding,color,background-color,box-shadow,transform] sm:inline-flex group-data-[compact]/nav:h-10 group-data-[compact]/nav:px-5">
             <Link href={home.href}>{home.label}</Link>
           </Button>
         )}
@@ -179,7 +208,8 @@ export function StudentNavbar() {
     >
       <Logo href="/beranda" priority />
       <NavLinks items={STUDENT_NAV} pathname={pathname} />
-      <div className="flex items-center gap-3 sm:gap-4">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <ThemeToggle />
         <ProfileMenu className="hidden lg:block" />
         <Button variant="ghost" size="icon" className="rounded-full lg:hidden" aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
           {open ? <X /> : <Menu />}

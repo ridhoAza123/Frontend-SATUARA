@@ -158,7 +158,7 @@ export function ChatPanel({ conversationId, viewer, header, privacyText, banner,
                       className={cn(
                         "rounded-2xl px-4 py-3 text-ink whitespace-pre-wrap break-words transition-shadow duration-300 hover:shadow-float",
                         compact ? "max-w-[86%]" : "max-w-[86%] md:max-w-[440px]",
-                        mine ? "bg-soft-purple" : "border border-shield bg-[#f3f9ff]",
+                        mine ? "bg-soft-purple" : "border border-shield bg-[#f3f9ff] dark:bg-ice-blue",
                       )}
                     >
                       {m.body}

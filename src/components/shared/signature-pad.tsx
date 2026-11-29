@@ -58,8 +58,8 @@ export const SignaturePad = forwardRef<SignaturePadHandle, { className?: string;
     }));
 
     return (
-      <div className={cn("relative h-40 overflow-hidden rounded-xl border border-input bg-page", className)}>
-        {empty && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-ink-soft">Tanda tangan di sini</span>}
+      <div className={cn("relative h-40 overflow-hidden rounded-xl border border-input bg-page dark:bg-[#f4f3fa]", className)}>
+        {empty && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-ink-soft dark:text-[#5b6478]">Tanda tangan di sini</span>}
         <span className="pointer-events-none absolute inset-x-8 bottom-8 h-px bg-[#c9cdd6]" aria-hidden />
         <canvas
           id={id}
