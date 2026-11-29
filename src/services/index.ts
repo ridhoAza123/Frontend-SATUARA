@@ -1,0 +1,9 @@
+export { authService } from "./auth.service";
+export { facultyService } from "./faculty.service";
+export { reportService } from "./report.service";
+export { caseService } from "./case.service";
+export { chatService } from "./chat.service";
+export { witnessService } from "./witness.service";
+export { counselorService } from "./counselor.service";
+export { scheduleService } from "./schedule.service";
+export { settingsService } from "./settings.service";

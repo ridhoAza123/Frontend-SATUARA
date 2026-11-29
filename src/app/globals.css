@@ -1,0 +1,505 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Token desain diambil dari file SATUARA.figcraft (halaman "00 Fondasi").
+ * Variabel shadcn/ui dipetakan ke palet SATUARA agar komponen bawaan
+ * langsung mengikuti gaya desain.
+ */
+:root {
+  --radius: 0.75rem; /* 12px - tombol & input */
+
+  /* Palet SATUARA (brand board "Filosofi Warna" + logo) */
+  --bg-page: #fbfaff;
+  --bg-surface: #ffffff;
+  --brand-soft-purple: #ddd6fe;
+  --brand-purple-tint: #f3f0ff;
+  --brand-lavender: #c4b5fd;
+  --brand-ice-blue: #e0f2fe;
+  --brand-blue-deco: #93c5fd;
+  /* Biru "ARA" & cahaya harapan pada logo */
+  --brand-sky: #b6dafd;
+  /* Biru perisai pada logo */
+  --brand-shield: #cde6fe;
+  /* Navy "SATU" pada logo */
+  --brand-navy: #34405c;
+  --brand-primary: #6d5bd0;
+  --brand-primary-pressed: #5b48c2;
+  --brand-primary-on-soft: #4c3bb0;
+  --info-blue: #1f5f99;
+  --text-primary: #2b3553; /* navy logo, sedikit dipergelap agar teks panjang tetap kontras */
+  --text-secondary: #5b6478;
+  --border-input: #8c93a3;
+  --border-subtle: #e6e1fb;
+  --support-emergency: #b3472f;
+  --support-emergency-bg: #fbede8;
+  --status-success: #2a7148;
+  --status-success-bg: #e8f3ec;
+  --status-pending: #8a5a00;
+  --status-pending-bg: #fdf3e1;
+  --status-pending-border: #f3ddb3;
+
+  /* Pemetaan shadcn/ui */
+  --background: var(--bg-page);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand-primary);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-purple-tint);
+  --secondary-foreground: var(--brand-primary-on-soft);
+  --muted: var(--brand-purple-tint);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--brand-purple-tint);
+  --accent-foreground: var(--brand-primary-on-soft);
+  --destructive: var(--support-emergency);
+  --border: var(--border-subtle);
+  --input: var(--border-input);
+  --ring: var(--brand-primary);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Warna merek (dipakai sebagai bg-brand-*, text-brand-*, dst.) */
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-soft-purple: var(--brand-soft-purple);
+  --color-purple-tint: var(--brand-purple-tint);
+  --color-lavender: var(--brand-lavender);
+  --color-ice-blue: var(--brand-ice-blue);
+  --color-sky: var(--brand-sky);
+  --color-shield: var(--brand-shield);
+  --color-navy: var(--brand-navy);
+  --color-blue-deco: var(--brand-blue-deco);
+  --color-primary-pressed: var(--brand-primary-pressed);
+  --color-on-soft: var(--brand-primary-on-soft);
+  --color-info: var(--info-blue);
+  --color-ink: var(--text-primary);
+  --color-ink-soft: var(--text-secondary);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-input);
+  --color-emergency: var(--support-emergency);
+  --color-emergency-bg: var(--support-emergency-bg);
+  --color-success: var(--status-success);
+  --color-success-bg: var(--status-success-bg);
+  --color-pending: var(--status-pending);
+  --color-pending-bg: var(--status-pending-bg);
+  --color-pending-border: var(--status-pending-border);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px); /* 16px - kartu */
+
+  /* Skala tipografi (Plus Jakarta Sans) */
+  --text-display: 3.5rem;
+  --text-display--line-height: 4rem;
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 2.75rem;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.625rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+
+  --shadow-card: 0 12px 32px rgb(76 59 176 / 0.08);
+  --shadow-soft: 0 8px 24px rgb(76 59 176 / 0.08);
+  --shadow-float: 0 4px 12px rgb(30 42 74 / 0.08);
+  --shadow-menu: 0 8px 24px rgb(30 42 74 / 0.12);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground text-body antialiased;
+    /* Sapuan lembut Soft Purple → Ice Blue di latar halaman */
+    background-image:
+      radial-gradient(1100px 520px at 0% 0%, rgb(221 214 254 / 0.38), transparent 60%),
+      radial-gradient(900px 520px at 100% 35%, rgb(224 242 254 / 0.55), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: var(--brand-soft-purple);
+  }
+}
+
+@layer utilities {
+  .container-page {
+    @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6 xl:px-0;
+  }
+}
+
+/* ---------------------------------------------------------------
+ * Animasi SATUARA
+ * Lembut & tenang (trauma-informed): durasi pendek, jarak gerak kecil,
+ * tanpa kedip. Semua dimatikan bila pengguna memilih "reduce motion".
+ * --------------------------------------------------------------- */
+@theme static {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-fade-up: fade-up 0.7s var(--ease-soft) both;
+  --animate-fade-in: fade-in 0.6s var(--ease-soft) both;
+  --animate-scale-in: scale-in 0.5s var(--ease-spring) both;
+  --animate-pop: pop 0.55s var(--ease-spring) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+  --animate-blob: blob 18s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.2s var(--ease-soft) infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-gradient: gradient-pan 10s ease infinite;
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-slide-in-left: slide-in-left 0.4s var(--ease-soft) both;
+  --animate-slide-in-right: slide-in-right 0.4s var(--ease-soft) both;
+  --animate-page: page-in 0.5s var(--ease-soft) both;
+  --animate-draw: draw 0.9s var(--ease-soft) both;
+  --animate-grow-y: grow-y 0.6s var(--ease-soft) both;
+  --animate-grow-x: grow-x 0.6s var(--ease-soft) both;
+  --animate-typing: typing 1.2s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.4); }
+    70% { opacity: 1; transform: scale(1.08); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -40px) scale(1.08); }
+    66% { transform: translate(-25px, 20px) scale(0.95); }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgb(109 91 208 / 0.45); }
+    70% { box-shadow: 0 0 0 12px rgb(109 91 208 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(109 91 208 / 0); }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-8deg) scale(1.08); }
+    75% { transform: rotate(8deg) scale(1.08); }
+  }
+  @keyframes slide-in-left {
+    from { opacity: 0; transform: translateX(-16px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(16px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes grow-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+  @keyframes grow-y {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+}
+
+@layer utilities {
+  /* Jeda bertingkat: style={{ "--i": 2 }} → delay 2 × 90ms */
+  .stagger {
+    animation-delay: calc(var(--i, 0) * 90ms + var(--base-delay, 0ms));
+  }
+
+  /* Muncul saat di-scroll (dipakai komponen <Reveal>) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.7s var(--ease-soft),
+      transform 0.7s var(--ease-soft);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  .reveal[data-variant="scale"] { transform: scale(0.95); }
+  .reveal[data-variant="left"] { transform: translateX(-28px); }
+  .reveal[data-variant="right"] { transform: translateX(28px); }
+  .reveal[data-variant="fade"] { transform: none; }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Kartu terangkat saat hover */
+  /* Pakai properti `translate` (bukan transform) agar tidak bentrok dengan animasi masuk. */
+  .hover-lift {
+    transition:
+      translate 0.35s var(--ease-soft),
+      box-shadow 0.35s var(--ease-soft),
+      border-color 0.35s var(--ease-soft);
+  }
+  .reveal.hover-lift {
+    transition:
+      opacity 0.7s var(--ease-soft) calc(var(--i, 0) * 90ms),
+      transform 0.7s var(--ease-soft) calc(var(--i, 0) * 90ms),
+      translate 0.35s var(--ease-soft),
+      box-shadow 0.35s var(--ease-soft),
+      border-color 0.35s var(--ease-soft);
+  }
+  .hover-lift:hover {
+    translate: 0 -6px;
+    box-shadow: 0 20px 40px rgb(76 59 176 / 0.14);
+    border-color: var(--brand-lavender);
+  }
+  .hover-lift:hover .hover-wiggle { animation: var(--animate-wiggle); }
+
+  /* Garis kilau melintasi tombol utama */
+  .shine { position: relative; overflow: hidden; isolation: isolate; }
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.8s var(--ease-soft);
+  }
+  .shine:hover::after { transform: translateX(120%); }
+
+  .text-gradient-brand {
+    background: linear-gradient(90deg, var(--brand-primary), #8b7cf0, var(--info-blue), var(--brand-primary));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-gradient);
+  }
+
+  .bg-shimmer {
+    background: linear-gradient(90deg, var(--brand-purple-tint) 25%, #ebe6ff 37%, var(--brand-purple-tint) 63%);
+    background-size: 400% 100%;
+    animation: var(--animate-shimmer);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .hover-lift:hover { translate: none; }
+}
+
+/* ---------------------------------------------------------------
+ * Bumper landing page (lihat components/motion/landing-bumper.tsx)
+ * --------------------------------------------------------------- */
+@keyframes bumper-pop {
+  0% { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+  60% { opacity: 1; transform: scale(1.1) rotate(3deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes bumper-ring {
+  0% { opacity: 0.9; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+@keyframes bumper-glow {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 0.9; transform: scale(1.1); }
+}
+@keyframes bumper-wipe {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-12px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+}
+@keyframes bumper-rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes bumper-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes bumper-fadein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes bumper-exit {
+  from { transform: translateY(0); border-radius: 0; }
+  to { transform: translateY(-105%); border-radius: 0 0 50% 50% / 0 0 12% 12%; }
+}
+
+@layer utilities {
+  /* Pakai longhand (bukan shorthand `animation:`) supaya kelas [animation-delay:…] tetap berlaku. */
+  .bumper-pop {
+    animation-name: bumper-pop;
+    animation-duration: 0.9s;
+    animation-timing-function: var(--ease-spring);
+    animation-fill-mode: both;
+  }
+  .bumper-ring {
+    opacity: 0;
+    animation-name: bumper-ring;
+    animation-duration: 1.6s;
+    animation-timing-function: var(--ease-soft);
+    animation-iteration-count: infinite;
+  }
+  .bumper-glow {
+    animation-name: bumper-glow;
+    animation-duration: 2.4s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .bumper-wipe {
+    animation-name: bumper-wipe;
+    animation-duration: 0.8s;
+    animation-timing-function: var(--ease-soft);
+    animation-fill-mode: both;
+  }
+  .bumper-rise {
+    animation-name: bumper-rise;
+    animation-duration: 0.7s;
+    animation-timing-function: var(--ease-soft);
+    animation-fill-mode: both;
+  }
+  .bumper-fade {
+    animation-name: bumper-fadein;
+    animation-duration: 0.6s;
+    animation-timing-function: var(--ease-soft);
+    animation-fill-mode: both;
+  }
+  .bumper-progress {
+    transform: scaleX(0);
+    animation-name: bumper-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  .bumper[data-bumper="leaving"] {
+    pointer-events: none;
+    animation: bumper-exit 0.75s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+    box-shadow: 0 30px 60px rgb(76 59 176 / 0.18);
+  }
+}
+
+/* Tahan animasi masuk landing selama bumper masih menutupi layar. */
+html:has(.bumper[data-bumper="on"]) [data-landing],
+html:has(.bumper[data-bumper="on"]) [data-landing] * {
+  animation-play-state: paused !important;
+}
+
+/* Bilah progres langkah "Cara Kerja" */
+@keyframes ck-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@layer utilities {
+  .ck-progress { transform: scaleX(0); animation: ck-progress linear forwards; }
+}
+
+/* Sorotan kursor pada kartu (SpotlightGroup) */
+@layer utilities {
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-spotlight]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-soft);
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(196 181 253 / 0.35), transparent 70%);
+  }
+  [data-spotlight]:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------
+ * Utilitas palet brand (Soft Purple #DDD6FE · Ice Blue #E0F2FE)
+ * --------------------------------------------------------------- */
+@layer utilities {
+  /* Pita lembut seperti panel "Keseluruhan Makna" di brand board */
+  .bg-brand-wash {
+    background-image: linear-gradient(100deg, #ede9fe 0%, #e7e4fd 35%, #e6f1fd 70%, #e0f2fe 100%);
+  }
+  .bg-brand-wash-soft {
+    background-image: linear-gradient(100deg, rgb(237 233 254 / 0.7), rgb(224 242 254 / 0.7));
+  }
+  /* Garis tipis bergradasi di bawah navbar */
+  .brand-hairline {
+    background-image: linear-gradient(90deg, var(--brand-soft-purple), var(--brand-sky), var(--brand-soft-purple));
+  }
+  /* Kartu dengan sentuhan gradasi brand di tepi atas */
+  .card-brand {
+    background:
+      linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box,
+      linear-gradient(135deg, var(--brand-soft-purple), var(--brand-shield)) border-box;
+    border: 1px solid transparent;
+  }
+}

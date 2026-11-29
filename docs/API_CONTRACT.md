@@ -1,0 +1,171 @@
+# Kontrak API SATUARA (Frontend ⇄ Backend Go)
+
+Dokumen ini menjelaskan endpoint yang dipanggil frontend. Semua tipe ada di
+`src/lib/api/types.ts`, path di `src/lib/api/endpoints.ts`, dan pemanggilan di
+`src/services/*.service.ts`.
+
+## Konvensi umum
+
+| Hal | Ketentuan |
+| --- | --- |
+| Base URL | `{NEXT_PUBLIC_API_BASE_URL}/api/v1` (atau `/api/v1` lewat proxy `API_PROXY_TARGET`) |
+| Format | JSON, field **camelCase** (`json:"counselorId"` di struct Go) |
+| Tanggal | ISO 8601 / RFC 3339 (`time.Time` Go sudah otomatis) |
+| Autentikasi | Cookie sesi **httpOnly** `satuara_session` (nama bisa diatur), `SameSite=Lax`, `Secure` di produksi |
+| CORS (bila tanpa proxy) | `Access-Control-Allow-Origin: <origin frontend>` + `Access-Control-Allow-Credentials: true` |
+| Respons sukses | Boleh objek langsung **atau** envelope `{ "data": ... }` |
+| Respons error | `{ "error": { "code": "not_found", "message": "Pesan untuk pengguna", "fields": { "email": "..." } } }` + status HTTP yang sesuai |
+| 401 | Frontend otomatis mengarahkan ke `/login?next=...` |
+
+> Privasi (PRD N1): enkripsi isi laporan, bukti, pesan; email login disimpan
+> sebagai hash; akses dicatat di log audit. Frontend tidak pernah menyimpan token.
+
+## Auth (F3)
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| GET | `/auth/sso/login?next=/beranda` | Redirect ke SSO UB. Setelah callback, set cookie sesi lalu redirect ke `next` (validasi: hanya path internal). |
+| GET | `/auth/me` | `SessionUser` atau 401 |
+| POST | `/auth/logout` | Hapus sesi, 204 |
+
+```json
+// SessionUser
+{ "id": "u_123", "role": "mahasiswa", "initials": "RA" }
+{ "id": "u_9", "role": "konselor", "initials": "DA", "counselor": { "id": "k-dewi", "name": "Dewi Anggraini", "unit": "ULKT FILKOM", "facultyId": "filkom", "slotsLeftToday": 2 } }
+```
+
+## Fakultas & konselor (F6, F7)
+
+| Method | Path | Respons |
+| --- | --- | --- |
+| GET | `/faculties` | `Faculty[]` → `{ id, name, availableCounselors }` |
+| GET | `/faculties/{id}/counselors` | `Counselor[]` (termasuk ULTKSP), `slotsLeftToday` = sisa kuota hari ini |
+| GET | `/counselors/{id}` | `Counselor` |
+
+## Draf laporan (F8)
+
+| Method | Path | Body / Respons |
+| --- | --- | --- |
+| GET | `/reports/draft` | `ReportDraft` atau `null` |
+| PUT | `/reports/draft` | Body `DraftUpdate` (parsial, upsert) → `ReportDraft` |
+| DELETE | `/reports/draft` | 204 |
+| POST | `/reports/draft/evidence` | `multipart/form-data`: `slot` (1-3), `file` (JPG/PNG/PDF ≤10 MB) → `EvidenceFile` |
+| DELETE | `/reports/draft/evidence/{id}` | 204 |
+| POST | `/reports/draft/submit` | `{ "honestyStatement": true }` → `{ "caseCode": "SAT-0013" }` |
+
+Saat submit, backend: membuat tiket untuk konselor terpilih (cek kuota), membuat
+ruang chat tiket, dan **hanya jika `witnessConsent = true`** mengirim email
+link sekali pakai ke saksi (tanpa nama pelapor & isi kasus).
+
+```json
+// ReportDraft
+{
+  "id": "draft_1", "facultyId": "filkom", "counselorId": "k-dewi",
+  "incident": { "location": "Gedung F", "activity": "Rapat", "story": "...", "urgency": "mendesak" },
+  "evidence": [{ "id": "ev1", "slot": 1, "fileName": "bukti-1.png", "size": 1200000, "mimeType": "image/png", "uploadedAt": "2026-11-28T02:10:00Z" }],
+  "witnesses": [{ "name": "A", "email": "a@contoh.com" }],
+  "witnessConsent": true, "lastStep": "saksi", "updatedAt": "2026-11-28T02:10:00Z"
+}
+```
+
+`urgency`: `"mendesak" | "tidak_mendesak" | null` · `lastStep`: `"konselor" | "kejadian" | "bukti" | "saksi" | "tinjau"`
+
+## Kasus pelapor (F11)
+
+| Method | Path | Respons |
+| --- | --- | --- |
+| GET | `/cases` | `CaseSummary[]` milik pengguna login |
+| GET | `/cases/{code}` | `CaseSummary` (404 bila bukan miliknya) |
+
+`stage`: `"diterima" | "divalidasi" | "ditindaklanjuti" | "selesai"`.
+`witnesses[].maskedEmail` sudah disamarkan oleh backend (`a***@contoh.com`).
+
+## Chat (F5, F10)
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| GET | `/conversations` | `Conversation[]` milik pelapor |
+| POST | `/conversations/listening` | Mulai/ambil percakapan "ingin didengar dulu" dengan ULTKSP → `Conversation` |
+| GET | `/conversations/{id}/messages?after=<ISO>` | `ChatMessage[]` (urut naik). `after` dipakai polling |
+| POST | `/conversations/{id}/messages` | `{ "body": "..." }` → `ChatMessage`. Pengirim ditentukan dari sesi |
+| POST | `/conversations/{id}/read` | Tandai pesan pihak lain sudah dibaca, 204 |
+
+Frontend saat ini polling tiap 5 detik. Bila backend menyediakan WebSocket,
+isi `NEXT_PUBLIC_WS_URL` dan ganti bagian sinkronisasi di `src/components/shared/chat-panel.tsx`.
+
+## Saksi (F9) — tanpa login
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| GET | `/witness/sign/{token}` | `{ "status": "aktif" | "kedaluwarsa" | "terpakai", "expiresAt": ... }` |
+| POST | `/witness/sign/{token}` | `{ fullName, signature (PNG data URL), consentToContact }` → 204. Token langsung hangus |
+
+## Konselor
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| GET | `/counselor/tickets/summary` | `{ urgent, awaitingValidation, nearDeadline }` |
+| GET | `/counselor/tickets?stage=divalidasi` | `TicketRow[]` — urutkan: mendesak dulu, lalu batas waktu terdekat |
+| GET | `/counselor/tickets/{code}` | `TicketDetail` (identitas pelapor TIDAK disertakan; `evidence[].url` berupa signed URL berumur pendek) |
+| PATCH | `/counselor/tickets/{code}/stage` | `{ "stage": "divalidasi" }` → `TicketDetail`. Catat ke riwayat & log audit |
+
+Hanya tiket yang dipilih pelapor untuk konselor tersebut yang boleh dikembalikan.
+
+## Contoh struct Go
+
+```go
+type Counselor struct {
+    ID             string `json:"id"`
+    Name           string `json:"name"`
+    Unit           string `json:"unit"`
+    FacultyID      string `json:"facultyId"`
+    SlotsLeftToday int    `json:"slotsLeftToday"`
+}
+
+type APIError struct {
+    Code    string            `json:"code"`
+    Message string            `json:"message"`
+    Fields  map[string]string `json:"fields,omitempty"`
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(status)
+    json.NewEncoder(w).Encode(map[string]any{"data": v})
+}
+```
+
+## Jadwal konselor
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| GET | `/counselor/schedule?weekStart=2026-11-30` | `ScheduleWeek` → `{ weekStart, days: [{ date, quota, slots: ScheduleSlot[] }] }`. Hari mengikuti `workDays`, jam slot mengikuti `startHour`/`endHour`/`dailyQuota` (lewati 12.00) |
+| PUT | `/counselor/schedule/slots/{id}` | `id` = `YYYY-MM-DDTHH:MM`. Body `SlotUpdate` → `ScheduleSlot` |
+
+```json
+// SlotUpdate
+{ "status": "terisi", "caseCode": "SAT-0012", "mode": "daring", "note": "Sesi lanjutan" }
+```
+
+`status`: `tersedia | terisi | ditutup | selesai` · `mode`: `daring | luring`.
+Saat `terisi`, backend mengirim pesan info jadwal ke chat tiket pelapor dan mencatat log audit.
+Sisa kuota hari ini (`Counselor.slotsLeftToday`) = `dailyQuota` − slot hari ini yang bukan `tersedia`, atau `0` bila `accepting = false`.
+
+## Pengaturan konselor
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| GET | `/counselor/settings` | `CounselorSettings` |
+| PUT | `/counselor/settings` | Body `CounselorSettings` lengkap → `CounselorSettings`. Validasi: kuota 1–8, `endHour > startHour`, minimal 1 hari & 1 mode |
+| GET | `/counselor/audit-log` | `AuditEntry[]` terbaru di atas (hanya-baca) |
+| POST | `/auth/sessions/revoke-others` | Cabut semua sesi login lain milik pengguna ini, 204 |
+
+```json
+// CounselorSettings
+{
+  "accepting": true, "dailyQuota": 5, "workDays": [1,2,3,4,5], "startHour": 9, "endHour": 16,
+  "modes": ["daring", "luring"], "offlineLocation": "Ruang Konseling ULKT, Gedung F lantai 2",
+  "greeting": "Halo, aku Dewi dari ULKT FILKOM…",
+  "notify": { "newReport": true, "urgent": true, "newMessage": true, "dailyDigest": false }
+}
+```
