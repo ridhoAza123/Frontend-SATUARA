@@ -59,8 +59,38 @@ function useScrolled(offset = 8) {
   return scrolled;
 }
 
-function Shell({ children, mobile }: { children: React.ReactNode; mobile: React.ReactNode }) {
+function Shell({ children, mobile, floating }: { children: React.ReactNode; mobile: React.ReactNode; floating?: boolean }) {
   const scrolled = useScrolled();
+
+  if (floating) {
+    return (
+      // Header transparan; hanya kapsul & panel menu yang bisa diklik agar konten di sisi kiri/kanan tetap bisa disentuh.
+      <header className="pointer-events-none sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4">
+        <div
+          className={cn(
+            "pointer-events-auto relative mx-auto w-full rounded-full border backdrop-blur-xl transition-[max-width,background-color,box-shadow,border-color] duration-500 ease-soft",
+            scrolled
+              ? "max-w-[1120px] border-lavender/50 bg-surface/85 shadow-[0_12px_32px_rgb(76_59_176/0.14)]"
+              : "max-w-[1232px] border-line/70 bg-surface/65 shadow-[0_4px_18px_rgb(76_59_176/0.06)]",
+          )}
+        >
+          <div className="flex h-16 items-center justify-between gap-4 pr-2 pl-5 sm:pl-6">{children}</div>
+        </div>
+        {mobile && (
+          <div
+            className={cn(
+              // Melayang di atas konten (tidak mendorong halaman ke bawah).
+              "pointer-events-auto absolute inset-x-3 top-full mx-auto mt-2 max-h-[calc(100dvh-110px)] max-w-[1232px] animate-scale-in origin-top overflow-y-auto rounded-2xl border border-line bg-surface/95 shadow-menu backdrop-blur-xl sm:inset-x-4 lg:hidden",
+              "[&>div]:border-t-0 [&>div]:bg-transparent",
+            )}
+          >
+            {mobile}
+          </div>
+        )}
+      </header>
+    );
+  }
+
   return (
     <header
       className={cn(
@@ -97,7 +127,7 @@ function MobileProfile() {
 }
 
 /** Navbar publik (landing, panduan). Bila sudah login (mis. konselor), tampilkan profil, bukan tombol masuk. */
-export function PublicNavbar() {
+export function PublicNavbar({ floating }: { floating?: boolean }) {
   const pathname = usePathname();
   const { user } = useSession();
   const [open, setOpen] = useState(false);
@@ -109,6 +139,7 @@ export function PublicNavbar() {
       : null;
   return (
     <Shell
+      floating={floating}
       mobile={
         open && (
           <div className="animate-fade-in border-t border-line bg-surface px-4 py-3 lg:hidden">
@@ -132,7 +163,7 @@ export function PublicNavbar() {
           </Button>
         )}
         {user && <ProfileMenu className="hidden lg:block" />}
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
+        <Button variant="ghost" size="icon" className={cn("lg:hidden", floating && "rounded-full")} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
           {open ? <X /> : <Menu />}
         </Button>
       </div>
@@ -141,11 +172,12 @@ export function PublicNavbar() {
 }
 
 /** Navbar mahasiswa (setelah login). */
-export function StudentNavbar() {
+export function StudentNavbar({ floating }: { floating?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
     <Shell
+      floating={floating}
       mobile={
         open && (
           <div className="animate-fade-in border-t border-line bg-surface px-4 py-3 lg:hidden">
@@ -159,7 +191,7 @@ export function StudentNavbar() {
       <NavLinks items={STUDENT_NAV} pathname={pathname} />
       <div className="flex items-center gap-3 sm:gap-4">
         <ProfileMenu className="hidden lg:block" />
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
+        <Button variant="ghost" size="icon" className={cn("lg:hidden", floating && "rounded-full")} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
           {open ? <X /> : <Menu />}
         </Button>
       </div>

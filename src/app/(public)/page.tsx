@@ -41,8 +41,8 @@ export default function LandingPage() {
   return (
     <div data-landing>
       <ScrollProgress />
-      {/* Hero */}
-      <section className="relative isolate">
+      {/* Hero - ditarik ke atas setinggi navbar melayang (78px / 82px) agar latarnya mengalir di belakang kapsul */}
+      <section className="relative isolate -mt-[78px] pt-[78px] sm:-mt-[82px] sm:pt-[82px]">
         {/* Gumpalan warna lembut di latar */}
         <div
           aria-hidden
