@@ -50,4 +50,10 @@ export const endpoints = {
     /** POST - keluarkan semua sesi login lain */
     revokeSessions: "/auth/sessions/revoke-others",
   },
+  admin: {
+    /** GET daftar akun konselor · POST tambah akun konselor */
+    counselors: "/admin/counselors",
+    /** PATCH - ubah status akun (aktif/nonaktif) */
+    counselor: (id: string) => `/admin/counselors/${encodeURIComponent(id)}`,
+  },
 } as const;

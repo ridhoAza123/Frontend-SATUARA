@@ -24,8 +24,10 @@ const LINKS: Record<SessionUser["role"], MenuLink[]> = {
     { href: "/konselor/jadwal", label: "Jadwal" },
     { href: "/konselor/pengaturan", label: "Pengaturan" },
   ],
-  // Belum ada halaman khusus admin.
-  admin: [{ href: "/panduan", label: "Panduan" }],
+  admin: [
+    { href: "/admin", label: "Kelola akun konselor" },
+    { href: "/panduan", label: "Panduan" },
+  ],
 };
 
 const ROLE_LABEL: Record<SessionUser["role"], string> = { mahasiswa: "Akun mahasiswa", konselor: "Akun konselor", admin: "Akun admin" };
@@ -87,7 +89,7 @@ export function ProfileMenu({ align = "right", className }: { align?: "right" | 
   const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
-  const { logout, busy } = useLogout(user?.role === "konselor" ? "/login" : "/");
+  const { logout, busy } = useLogout(user && user.role !== "mahasiswa" ? "/login" : "/");
 
   useEffect(() => {
     if (!open) return;

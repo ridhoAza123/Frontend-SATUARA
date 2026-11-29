@@ -59,49 +59,39 @@ function useScrolled(offset = 8) {
   return scrolled;
 }
 
-function Shell({ children, mobile, floating }: { children: React.ReactNode; mobile: React.ReactNode; floating?: boolean }) {
-  const scrolled = useScrolled();
+/** Kelas kaca bersama: dipakai navbar, sidebar & tab bar konselor agar gayanya seragam. */
+export const glass = {
+  rest: "border-line/70 bg-surface/65 shadow-[0_4px_18px_rgb(76_59_176/0.06)] backdrop-blur-xl",
+  raised: "border-lavender/50 bg-surface/85 shadow-[0_12px_32px_rgb(76_59_176/0.14)] backdrop-blur-xl",
+};
 
-  if (floating) {
-    return (
-      // Header transparan; hanya kapsul & panel menu yang bisa diklik agar konten di sisi kiri/kanan tetap bisa disentuh.
-      <header className="pointer-events-none sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4">
+/**
+ * Navbar melayang (floating glass). Header transparan; hanya kapsul & panel menu
+ * yang bisa diklik agar konten di sisi kiri/kanan tetap bisa disentuh.
+ */
+export function FloatingHeader({ children, mobile, className }: { children: React.ReactNode; mobile?: React.ReactNode; className?: string }) {
+  const scrolled = useScrolled();
+  return (
+    <header className={cn("pointer-events-none sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4", className)}>
+      <div
+        className={cn(
+          "pointer-events-auto relative mx-auto w-full rounded-full border transition-[max-width,background-color,box-shadow,border-color] duration-500 ease-soft",
+          scrolled ? cn("max-w-[1120px]", glass.raised) : cn("max-w-[1232px]", glass.rest),
+        )}
+      >
+        <div className="flex h-16 items-center justify-between gap-4 pr-2 pl-5 sm:pl-6">{children}</div>
+      </div>
+      {mobile && (
         <div
           className={cn(
-            "pointer-events-auto relative mx-auto w-full rounded-full border backdrop-blur-xl transition-[max-width,background-color,box-shadow,border-color] duration-500 ease-soft",
-            scrolled
-              ? "max-w-[1120px] border-lavender/50 bg-surface/85 shadow-[0_12px_32px_rgb(76_59_176/0.14)]"
-              : "max-w-[1232px] border-line/70 bg-surface/65 shadow-[0_4px_18px_rgb(76_59_176/0.06)]",
+            // Melayang di atas konten (tidak mendorong halaman ke bawah).
+            "pointer-events-auto absolute inset-x-3 top-full mx-auto mt-2 max-h-[calc(100dvh-110px)] max-w-[1232px] animate-scale-in origin-top overflow-y-auto rounded-2xl border border-line bg-surface/95 shadow-menu backdrop-blur-xl sm:inset-x-4 lg:hidden",
+            "[&>div]:border-t-0 [&>div]:bg-transparent",
           )}
         >
-          <div className="flex h-16 items-center justify-between gap-4 pr-2 pl-5 sm:pl-6">{children}</div>
+          {mobile}
         </div>
-        {mobile && (
-          <div
-            className={cn(
-              // Melayang di atas konten (tidak mendorong halaman ke bawah).
-              "pointer-events-auto absolute inset-x-3 top-full mx-auto mt-2 max-h-[calc(100dvh-110px)] max-w-[1232px] animate-scale-in origin-top overflow-y-auto rounded-2xl border border-line bg-surface/95 shadow-menu backdrop-blur-xl sm:inset-x-4 lg:hidden",
-              "[&>div]:border-t-0 [&>div]:bg-transparent",
-            )}
-          >
-            {mobile}
-          </div>
-        )}
-      </header>
-    );
-  }
-
-  return (
-    <header
-      className={cn(
-        "sticky top-0 z-30 transition-[background-color,box-shadow] duration-300",
-        scrolled ? "bg-surface/85 shadow-[0_6px_24px_rgb(52_64_92/0.07)] backdrop-blur-md" : "bg-surface",
       )}
-    >
-      {/* Garis gradasi Soft Purple → biru logo → Soft Purple */}
-      <span aria-hidden className="brand-hairline absolute inset-x-0 bottom-0 h-px" />
-      <div className="container-page flex h-[72px] items-center justify-between gap-4">{children}</div>
-      {mobile}
     </header>
   );
 }
@@ -109,7 +99,7 @@ function Shell({ children, mobile, floating }: { children: React.ReactNode; mobi
 /** Bagian profil + tombol keluar di menu ponsel. */
 function MobileProfile() {
   const { user } = useSession();
-  const { logout, busy } = useLogout(user?.role === "konselor" ? "/login" : "/");
+  const { logout, busy } = useLogout(user && user.role !== "mahasiswa" ? "/login" : "/");
   if (!user) return null;
   return (
     <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
@@ -127,19 +117,20 @@ function MobileProfile() {
 }
 
 /** Navbar publik (landing, panduan). Bila sudah login (mis. konselor), tampilkan profil, bukan tombol masuk. */
-export function PublicNavbar({ floating }: { floating?: boolean }) {
+export function PublicNavbar() {
   const pathname = usePathname();
   const { user } = useSession();
   const [open, setOpen] = useState(false);
-  // Belum login → tombol masuk; konselor → ke dasbor; admin belum punya halaman khusus.
+  // Belum login → tombol masuk; konselor → dasbor; admin → panel admin.
   const home = !user
     ? { href: "/login", label: "Masuk dengan akun UB" }
     : user.role === "konselor"
       ? { href: "/konselor", label: "Buka dasbor" }
-      : null;
+      : user.role === "admin"
+        ? { href: "/admin", label: "Buka panel admin" }
+        : null;
   return (
-    <Shell
-      floating={floating}
+    <FloatingHeader
       mobile={
         open && (
           <div className="animate-fade-in border-t border-line bg-surface px-4 py-3 lg:hidden">
@@ -163,21 +154,20 @@ export function PublicNavbar({ floating }: { floating?: boolean }) {
           </Button>
         )}
         {user && <ProfileMenu className="hidden lg:block" />}
-        <Button variant="ghost" size="icon" className={cn("lg:hidden", floating && "rounded-full")} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
+        <Button variant="ghost" size="icon" className="rounded-full lg:hidden" aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
           {open ? <X /> : <Menu />}
         </Button>
       </div>
-    </Shell>
+    </FloatingHeader>
   );
 }
 
 /** Navbar mahasiswa (setelah login). */
-export function StudentNavbar({ floating }: { floating?: boolean }) {
+export function StudentNavbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
-    <Shell
-      floating={floating}
+    <FloatingHeader
       mobile={
         open && (
           <div className="animate-fade-in border-t border-line bg-surface px-4 py-3 lg:hidden">
@@ -191,10 +181,10 @@ export function StudentNavbar({ floating }: { floating?: boolean }) {
       <NavLinks items={STUDENT_NAV} pathname={pathname} />
       <div className="flex items-center gap-3 sm:gap-4">
         <ProfileMenu className="hidden lg:block" />
-        <Button variant="ghost" size="icon" className={cn("lg:hidden", floating && "rounded-full")} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
+        <Button variant="ghost" size="icon" className="rounded-full lg:hidden" aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((o) => !o)}>
           {open ? <X /> : <Menu />}
         </Button>
       </div>
-    </Shell>
+    </FloatingHeader>
   );
 }

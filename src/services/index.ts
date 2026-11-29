@@ -7,3 +7,4 @@ export { witnessService } from "./witness.service";
 export { counselorService } from "./counselor.service";
 export { scheduleService } from "./schedule.service";
 export { settingsService } from "./settings.service";
+export { adminService } from "./admin.service";

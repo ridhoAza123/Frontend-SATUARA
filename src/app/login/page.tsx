@@ -29,7 +29,7 @@ function LoginCard() {
 
   useEffect(() => {
     if (loading || !user) return;
-    router.replace(user.role === "konselor" ? "/konselor" : next);
+    router.replace(user.role === "konselor" ? "/konselor" : user.role === "admin" ? "/admin" : next);
   }, [loading, user, next, router]);
 
   return (
@@ -48,7 +48,18 @@ function LoginCard() {
         {busy && <Loader2 className="size-5 animate-spin" />}
         Masuk dengan akun UB (SSO)
       </Button>
-      {config.useMock && <p className="text-caption font-medium text-ink-soft">Simulasi: login sungguhan belum tersambung.</p>}
+      {config.useMock && (
+        <div className="flex flex-col gap-1">
+          <p className="text-caption font-medium text-ink-soft">Simulasi: login sungguhan belum tersambung.</p>
+          <button
+            type="button"
+            onClick={() => authService.demoLoginAs("admin", "/admin")}
+            className="w-fit cursor-pointer text-caption font-semibold text-on-soft underline-offset-2 hover:underline"
+          >
+            Masuk sebagai admin (simulasi)
+          </button>
+        </div>
+      )}
     </div>
   );
 }

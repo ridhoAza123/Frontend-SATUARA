@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * request API.
  */
 const SESSION_COOKIE = process.env.NEXT_PUBLIC_SESSION_COOKIE ?? "satuara_session";
-const PROTECTED = ["/beranda", "/lapor", "/kasus", "/chat", "/konselor"];
+const PROTECTED = ["/beranda", "/lapor", "/kasus", "/chat", "/konselor", "/admin"];
 
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
@@ -29,5 +29,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/beranda/:path*", "/lapor/:path*", "/kasus/:path*", "/chat/:path*", "/konselor/:path*"],
+  matcher: ["/beranda/:path*", "/lapor/:path*", "/kasus/:path*", "/chat/:path*", "/konselor/:path*", "/admin/:path*"],
 };

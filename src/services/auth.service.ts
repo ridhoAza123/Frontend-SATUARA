@@ -35,6 +35,7 @@ export const authService = {
         const counselor = { ...base, slotsLeftToday: demoCounselorSlotsToday() };
         return delay({ id: "u-konselor", role, initials: "DA", counselor }, 50);
       }
+      if (role === "admin") return delay({ id: "u-admin", role, initials: "AD" }, 50);
       return delay({ id: "u-mahasiswa", role, initials: "RA" }, 50);
     }
     try {

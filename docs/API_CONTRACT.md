@@ -169,3 +169,31 @@ Sisa kuota hari ini (`Counselor.slotsLeftToday`) = `dailyQuota` − slot hari in
   "notify": { "newReport": true, "urgent": true, "newMessage": true, "dailyDigest": false }
 }
 ```
+
+## Admin — kelola akun konselor
+
+Hanya untuk sesi ber-`role` **admin** (backend wajib menolak peran lain dengan 403). Setiap perubahan dicatat di log audit.
+
+| Method | Path | Body / Respons |
+| --- | --- | --- |
+| GET | `/admin/counselors` | `CounselorAccount[]` — urut terbaru dulu |
+| POST | `/admin/counselors` | `NewCounselorInput` → `CounselorAccount` (201). Backend membuat akun peran konselor yang terikat ke email SSO tersebut, lalu mengirim email undangan. Status awal `"diundang"` |
+| PATCH | `/admin/counselors/{id}` | `{ "status": "aktif" \| "nonaktif" }` → `CounselorAccount` |
+
+```json
+// NewCounselorInput
+{ "name": "Putri Handayani", "email": "putri.handayani@ub.ac.id", "facultyId": "*", "dailyQuota": 5 }
+
+// CounselorAccount
+{ "id": "k-123", "name": "Putri Handayani", "email": "putri.handayani@ub.ac.id",
+  "unit": "ULTKSP", "facultyId": "*", "dailyQuota": 5, "status": "diundang",
+  "createdAt": "2026-11-29T03:10:00Z" }
+```
+
+Aturan:
+
+- `facultyId: "*"` = ULTKSP (tingkat universitas); selain itu `unit` = `"ULKT " + upper(facultyId)`.
+- Validasi (ulangi di backend): nama ≥ 3 huruf; email berakhiran `ub.ac.id` (boleh subdomain fakultas); `dailyQuota` 1–8.
+  Gagal → 422 `{ "error": { "code": "validation_failed", "fields": { "email": "…" } } }`.
+- Email sudah dipakai → 409 `{ "error": { "code": "email_taken", "fields": { "email": "Email ini sudah dipakai akun konselor lain." } } }`.
+- `status`: `"diundang"` berubah otomatis jadi `"aktif"` saat login SSO pertama. `"nonaktif"` = tidak bisa login dan **tidak boleh** dikembalikan oleh `GET /faculties/{id}/counselors`; tiket yang sudah berjalan tetap bisa dibuka unit.

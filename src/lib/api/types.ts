@@ -272,3 +272,28 @@ export interface AuditEntry {
   at: string;
   device?: string | null;
 }
+
+/* ---------- Admin: kelola akun konselor ---------- */
+
+/** diundang = akun dibuat, konselor belum pernah login SSO; nonaktif = tidak bisa login & tidak tampil ke pelapor. */
+export type CounselorAccountStatus = "aktif" | "diundang" | "nonaktif";
+
+export interface CounselorAccount {
+  id: string;
+  name: string;
+  /** Email resmi UB; dipakai untuk login SSO. */
+  email: string;
+  unit: CounselorUnit;
+  /** "*" = ULTKSP (tingkat universitas, tersedia untuk semua fakultas). */
+  facultyId: string;
+  dailyQuota: number;
+  status: CounselorAccountStatus;
+  createdAt: string;
+}
+
+export interface NewCounselorInput {
+  name: string;
+  email: string;
+  facultyId: string;
+  dailyQuota: number;
+}

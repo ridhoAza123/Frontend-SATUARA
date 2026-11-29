@@ -35,6 +35,8 @@ export interface MockDb {
   messages: ChatMessage[];
   witnessTokens: Record<string, WitnessLinkStatus>;
   seq: number;
+  /** Data akun konselor yang dikelola admin (email, kuota, status). Opsional agar sesi lama tetap terbaca. */
+  counselorMeta?: Record<string, { email: string; dailyQuota: number; status: "aktif" | "diundang" | "nonaktif"; createdAt: string }>;
 }
 
 function at(day: number, h: number, m: number, month = 11) {

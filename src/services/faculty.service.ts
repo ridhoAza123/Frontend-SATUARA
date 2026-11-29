@@ -4,6 +4,7 @@ import type { Counselor, Faculty } from "@/lib/api/types";
 import { config } from "@/lib/config";
 import { db, delay } from "@/lib/mock/store";
 import { demoCounselorSlotsToday } from "@/lib/mock/konselor-store";
+import { isCounselorInactiveMock } from "./admin.service";
 
 /** Mode simulasi: kuota konselor demo mengikuti halaman Pengaturan/Jadwal. */
 function withLiveQuota(c: Counselor): Counselor {
@@ -23,7 +24,11 @@ export const facultyService = {
   /** F7 - konselor yang tersedia untuk fakultas (termasuk ULTKSP) beserta kuota hari ini */
   async counselors(facultyId: string): Promise<Counselor[]> {
     if (config.useMock) {
-      return delay(db().counselors.filter((c) => c.facultyId === facultyId || c.facultyId === "*").map(withLiveQuota));
+      return delay(
+        db()
+          .counselors.filter((c) => (c.facultyId === facultyId || c.facultyId === "*") && !isCounselorInactiveMock(c.id))
+          .map(withLiveQuota),
+      );
     }
     return api.get<Counselor[]>(endpoints.faculties.counselors(facultyId));
   },
