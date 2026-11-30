@@ -19,11 +19,14 @@ export const config = {
   /** Nama penyedia OAuth yang ditampilkan di tombol login, mis. "Google" atau "Microsoft". */
   oauthProviderName: process.env.NEXT_PUBLIC_OAUTH_PROVIDER_NAME || "Google",
   /**
-   * Domain email yang boleh masuk. Subdomain ikut diizinkan
-   * (ub.ac.id → @ub.ac.id, @student.ub.ac.id, @filkom.ub.ac.id, …).
-   * Ini hanya untuk tampilan; penyaringan sebenarnya WAJIB di backend Go.
+   * Domain email yang boleh masuk, SAMA PERSIS (tanpa subdomain) dan berlaku untuk
+   * SEMUA peran termasuk admin. Harus sama dengan ALLOWED_EMAIL_DOMAINS di backend.
+   * Ini hanya untuk tampilan & validasi formulir; penyaringan sebenarnya di backend Go.
    */
-  allowedEmailDomain: (process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN || "ub.ac.id").replace(/^[@.]/, "").toLowerCase(),
+  allowedEmailDomains: (process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS || "ub.ac.id,student.ub.ac.id")
+    .split(",")
+    .map((d) => d.trim().replace(/^[@.]+/, "").toLowerCase())
+    .filter(Boolean),
   wsUrl: process.env.NEXT_PUBLIC_WS_URL ?? "",
   sessionCookie: process.env.NEXT_PUBLIC_SESSION_COOKIE ?? "satuara_session",
   demoMode: process.env.NEXT_PUBLIC_DEMO_MODE !== "false",

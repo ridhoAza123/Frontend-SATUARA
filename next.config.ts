@@ -1,19 +1,16 @@
 import type { NextConfig } from "next";
 
 /**
- * Jika NEXT_PUBLIC_API_BASE_URL dibiarkan kosong dan API_PROXY_TARGET diisi,
- * semua request ke /api/* diteruskan ke backend Go (menghindari masalah CORS
- * saat pengembangan lokal). Contoh: API_PROXY_TARGET=http://localhost:8080
+ * Request /api/* TIDAK lagi diteruskan lewat rewrites() di sini, melainkan oleh
+ * src/proxy.ts. Proxy perlu menyisipkan header X-API-Key dari env server-only
+ * API_KEY, sedangkan rewrites() tidak bisa menambah header ke request upstream.
  */
-const proxyTarget = process.env.API_PROXY_TARGET;
-
 const nextConfig: NextConfig = {
+  // Build mandiri (server.js + dependensi minimal) untuk image Docker.
+  output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
-  async rewrites() {
-    if (!proxyTarget) return [];
-    return [{ source: "/api/:path*", destination: `${proxyTarget}/api/:path*` }];
-  },
+
   async headers() {
     return [
       {

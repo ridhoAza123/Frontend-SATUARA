@@ -6,6 +6,7 @@ import { CountUp } from "@/components/motion/reveal";
 import { ErrorBlock, InitialAvatar, PageTitle } from "@/components/shared/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -50,6 +51,8 @@ export default function AdminKonselorPage() {
   const [filter, setFilter] = useState<Filter>("semua");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
+  // Akun yang menunggu konfirmasi untuk dinonaktifkan.
+  const [confirmTarget, setConfirmTarget] = useState<CounselorAccount | null>(null);
 
   const list = accounts.data ?? [];
   const counts = useMemo(
@@ -117,6 +120,19 @@ export default function AdminKonselorPage() {
     } finally {
       setBusyId(null);
     }
+  };
+
+  /** Menonaktifkan perlu konfirmasi; mengaktifkan kembali langsung dijalankan. */
+  const requestToggle = (a: CounselorAccount) => {
+    if (a.status === "nonaktif") void toggle(a);
+    else setConfirmTarget(a);
+  };
+
+  const confirmDeactivate = async () => {
+    if (!confirmTarget) return;
+    await toggle(confirmTarget);
+    // Berhasil atau gagal (pesan sudah di toast), dialog ditutup.
+    setConfirmTarget(null);
   };
 
   const stats = [
@@ -348,7 +364,7 @@ export default function AdminKonselorPage() {
                       size="xs"
                       variant={a.status === "nonaktif" ? "secondary" : "neutral"}
                       disabled={busyId === a.id}
-                      onClick={() => toggle(a)}
+                      onClick={() => requestToggle(a)}
                       aria-label={`${a.status === "nonaktif" ? "Aktifkan" : "Nonaktifkan"} ${a.name}`}
                     >
                       {busyId === a.id && <Loader2 className="size-4 animate-spin" />}
@@ -361,6 +377,30 @@ export default function AdminKonselorPage() {
           )}
         </section>
       </div>
+
+      <ConfirmDialog
+        open={!!confirmTarget}
+        title={`Nonaktifkan akun ${confirmTarget?.name ?? "konselor"}?`}
+        description={
+          confirmTarget && (
+            <div className="flex flex-col gap-2">
+              <p>
+                <span className="font-semibold text-ink">{confirmTarget.email}</span> · {confirmTarget.unit}
+              </p>
+              <ul className="list-disc space-y-1 pl-5">
+                <li>Konselor tidak bisa login ke dasbor.</li>
+                <li>Tidak tampil lagi sebagai pilihan untuk laporan baru.</li>
+                <li>Tiket yang sedang berjalan tetap bisa dibuka unit.</li>
+              </ul>
+              <p>Akun bisa diaktifkan kembali kapan saja.</p>
+            </div>
+          )
+        }
+        confirmLabel="Ya, nonaktifkan"
+        busy={!!confirmTarget && busyId === confirmTarget.id}
+        onConfirm={confirmDeactivate}
+        onCancel={() => setConfirmTarget(null)}
+      />
     </div>
   );
 }

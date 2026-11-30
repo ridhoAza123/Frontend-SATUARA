@@ -20,28 +20,41 @@ Dokumen ini menjelaskan endpoint yang dipanggil frontend. Semua tipe ada di
 > Privasi (PRD N1): enkripsi isi laporan, bukti, pesan; email login disimpan
 > sebagai hash; akses dicatat di log audit. Frontend tidak pernah menyimpan token.
 
-## Auth (F3) — OAuth dengan filter domain `ub.ac.id`
+## Auth (F3) — OAuth, hanya akun `@ub.ac.id` / `@student.ub.ac.id`
 
 Login memakai OAuth 2.0 / OpenID Connect (default Google, karena email UB memakai Google Workspace), **bukan** SSO UB.
-Backend Go wajib menyaring email setelah callback:
+Backend Go wajib menyaring email setelah callback, dan **peran sepenuhnya ditentukan backend**
+(frontend tidak pernah mengirim atau memilih peran; `next` hanya tujuan setelah login):
 
 - Email diambil dari ID token / userinfo, dan `email_verified` harus `true`.
-- Domain (bagian setelah `@`, huruf kecil) harus `ub.ac.id` **atau berakhiran** `.ub.ac.id`
-  (`student.ub.ac.id`, `filkom.ub.ac.id`, …). Tolak `ub.ac.id.evil.com`, `fakeub.ac.id`, dll.
+- **Aturan domain berlaku untuk SEMUA peran, termasuk admin, dan dicek paling awal**: domain email
+  (bagian setelah `@`, huruf kecil) harus **sama persis** dengan salah satu `ALLOWED_EMAIL_DOMAINS`
+  (default `ub.ac.id`, `student.ub.ac.id`). Selain itu → `domain_not_allowed`, walaupun email tsb
+  terdaftar sebagai admin. Subdomain lain (`filkom.ub.ac.id`) dan domain mirip (`ub.ac.id.evil.com`,
+  `fakeub.ac.id`) ditolak. `ADMIN_EMAILS` di luar domain ini membuat server menolak start.
+- Lolos aturan domain → admin terdaftar di database → `admin`; email terdaftar sebagai konselor →
+  `konselor`; selain itu → `mahasiswa`.
 - Parameter `hd` Google hanya petunjuk tampilan, **jangan** dijadikan satu-satunya filter.
-- Peran: email terdaftar sebagai konselor/admin → peran itu; selain itu → `mahasiswa`.
+- Bila login dimulai dengan `next=/admin` (pengguna datang dari panel admin) dan email **bukan** admin
+  terdaftar → `admin_not_registered` (bukan `domain_not_allowed`), supaya pesannya tepat.
 
 Kode `error` saat redirect ke `/login?error=…` (ditampilkan frontend, lihat `src/app/login/page.tsx`):
 
 | Kode | Kapan |
 | --- | --- |
-| `domain_not_allowed` | Email di luar `ub.ac.id` |
+| `oauth_unavailable` | Login Google belum dikonfigurasi di server (juga dikirim proxy Next.js bila proxy belum diatur) |
+| `oauth_failed` | Gagal tukar code / verifikasi ID token |
+| `access_denied` | Pengguna membatalkan di halaman Google |
+| `session_expired` | `state` tidak cocok, cookie flow hilang/kedaluwarsa, atau dari perangkat lain |
+| `domain_not_allowed` | Email di luar `@ub.ac.id` / `@student.ub.ac.id` (semua peran, termasuk admin) |
+| `admin_not_registered` | Login ke panel admin (`next=/admin`) dengan email yang tidak terdaftar sebagai admin |
 | `email_not_verified` | `email_verified = false` |
-| `access_denied` | Pengguna membatalkan di halaman provider (diteruskan dari provider) |
 | `account_inactive` | Akun konselor berstatus `nonaktif` |
-| `session_expired` | `state` tidak cocok / kedaluwarsa |
 | lainnya | Pesan umum "Login belum berhasil" |
 
+Sesi: cookie flow `satuara_oauth` (httpOnly, `Path=/api/`, 10 menit) dan cookie sesi `satuara_session`
+(httpOnly, `SameSite=Lax`) di-set backend. Keduanya lewat proxy Next.js (`/api/*`), jadi tersimpan di
+domain frontend; `OAUTH_REDIRECT_URL` = `{FE_BASE_URL}/api/v1/auth/oauth/callback`.
 
 | Method | Path | Keterangan |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 import { ApiError, backendApi } from "@/backend";
 import type { CounselorAccount, CounselorAccountStatus, NewCounselorInput } from "@/lib/api/types";
 import { config } from "@/lib/config";
-import { isAllowedEmail } from "@/lib/email-domain";
+import { allowedDomainHint, isAllowedEmail } from "@/lib/email-domain";
 import { db, delay, nowIso, persist } from "@/lib/mock/store";
 
 export const QUOTA_MIN = 1;
@@ -17,7 +17,7 @@ export function validateNewCounselor(input: NewCounselorInput): Record<string, s
   const e: Record<string, string> = {};
   if (input.name.trim().length < 3) e.name = "Nama minimal 3 huruf.";
   // Sama dengan penyaringan login OAuth: hanya …@ub.ac.id atau subdomainnya.
-  if (!isAllowedEmail(input.email)) e.email = "Gunakan email resmi UB (…@ub.ac.id). Hanya email ini yang bisa login.";
+  if (!isAllowedEmail(input.email)) e.email = `Gunakan email resmi UB (${allowedDomainHint}). Hanya email ini yang bisa login.`;
   if (!input.facultyId) e.facultyId = "Pilih unit penempatan.";
   if (!Number.isInteger(input.dailyQuota) || input.dailyQuota < QUOTA_MIN || input.dailyQuota > QUOTA_MAX)
     e.dailyQuota = `Kuota harian ${QUOTA_MIN}–${QUOTA_MAX} sesi.`;

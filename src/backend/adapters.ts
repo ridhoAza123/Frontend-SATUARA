@@ -48,6 +48,7 @@ import type {
   WitnessStatus,
 } from "@/lib/api/types";
 import { isPlainObject } from "./transform";
+import { expandNextJsTemplate } from "next/dist/build/swc/generated-native";
 
 type Raw = Record<string, unknown>;
 

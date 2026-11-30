@@ -7,9 +7,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { WitnessInput } from "@/lib/api/types";
+import { allowedDomainHint, isAllowedEmail } from "@/lib/email-domain";
 import { MAX_WITNESSES } from "@/services/report.service";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** F8 langkah 4 + F9 - hingga 3 saksi; saksi hanya menerima link tanda tangan. */
 export default function SaksiPage() {
@@ -27,7 +26,8 @@ export default function SaksiPage() {
       const email = w.email.trim();
       if (!name && !email) continue;
       if (!name || !email) return `Lengkapi nama dan email Saksi ${i + 1}, atau kosongkan keduanya.`;
-      if (!EMAIL_RE.test(email)) return `Format email Saksi ${i + 1} belum benar.`;
+      // Sama dengan backend: saksi wajib akun Google UB (domain persis, tanpa subdomain lain).
+      if (!isAllowedEmail(email)) return `Email Saksi ${i + 1} harus akun UB (${allowedDomainHint}).`;
     }
     return null;
   };
@@ -36,7 +36,7 @@ export default function SaksiPage() {
     <ReportStepLayout
       step="saksi"
       title="Saksi"
-      description="Isi hingga tiga saksi. Saksi hanya menerima link tanda tangan, bukan isi laporanmu."
+      description={`Isi hingga tiga saksi dengan email UB (${allowedDomainHint}). Saksi hanya menerima link tanda tangan, bukan isi laporanmu.`}
       validate={validate}
     >
       {list.map((w, i) => (
@@ -58,7 +58,7 @@ export default function SaksiPage() {
                 inputMode="email"
                 value={w.email}
                 onChange={(e) => setW(i, { email: e.target.value })}
-                placeholder="nama@contoh.com"
+                placeholder="nama@student.ub.ac.id"
                 autoComplete="off"
               />
             </div>

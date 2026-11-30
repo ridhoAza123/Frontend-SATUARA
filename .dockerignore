@@ -1,0 +1,26 @@
+# Dependensi & hasil build lokal (dibuat ulang di dalam image)
+node_modules
+.next
+out
+*.tsbuildinfo
+npm-debug.log*
+
+# Secret: jangan pernah masuk ke build context
+.env
+.env.*
+!.env.example
+
+# Tidak dibutuhkan untuk build
+.git
+.gitignore
+.DS_Store
+.vscode
+.idea
+.claude
+Dockerfile
+.dockerignore
+compose*.yaml
+docker-compose*.yml
+README.md
+mockup.md
+docs

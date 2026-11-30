@@ -16,32 +16,50 @@ import { allowedDomainHint } from "@/lib/email-domain";
 import { authService } from "@/services";
 
 /**
- * Kode error yang dikirim backend lewat redirect ke /login?error=<kode>
- * setelah callback OAuth gagal. Kode lain jatuh ke pesan umum.
+ * Kode error dari backend lewat redirect /login?error=<kode> setelah alur OAuth
+ * gagal (lihat errx/auth_errx.go di backend & docs/API_CONTRACT.md).
+ * Kode yang tidak dikenal jatuh ke pesan umum.
  */
-const LOGIN_ERRORS: Record<string, { title: string; body: string }> = {
-  domain_not_allowed: {
-    title: "Email ini tidak bisa dipakai",
-    body: `SATUARA hanya menerima akun email resmi UB (${allowedDomainHint}). Keluar dari akun pribadimu di jendela login, lalu pilih akun UB.`,
+type LoginErrorInfo = { title: string; body: string };
+
+const LOGIN_ERRORS: Record<string, LoginErrorInfo> = {
+  // Login Google belum dikonfigurasi di server (GOOGLE_CLIENT_ID kosong / proxy belum diatur).
+  oauth_unavailable: {
+    title: "Login Google belum tersedia",
+    body: "Login dengan Google belum dikonfigurasi di server. Hubungi tim pengelola SATUARA, lalu coba lagi nanti.",
   },
-  email_not_verified: {
-    title: "Email belum terverifikasi",
-    body: "Penyedia login belum memverifikasi email ini. Gunakan akun email UB yang aktif.",
+  // Kegagalan teknis saat menukar kode / memverifikasi token Google.
+  oauth_failed: {
+    title: "Login belum berhasil",
+    body: "Terjadi kendala saat menghubungkan akun Google-mu. Coba lagi sebentar lagi.",
   },
+  // Pengguna menutup / menolak izin di halaman Google.
   access_denied: {
     title: "Login dibatalkan",
-    body: "Kamu menutup atau menolak izin login. Tidak apa-apa, coba lagi kapan pun kamu siap.",
-  },
-  account_inactive: {
-    title: "Akun dinonaktifkan",
-    body: "Akun ini sedang tidak aktif. Hubungi admin unit layanan bila menurutmu ini keliru.",
+    body: "Kamu menutup atau menolak izin login Google. Tidak apa-apa, coba lagi kapan pun kamu siap.",
   },
   session_expired: {
     title: "Waktu login habis",
-    body: "Proses login terlalu lama atau tautannya sudah dipakai. Silakan coba lagi.",
+    body: "Proses login terlalu lama atau dimulai dari perangkat/tab lain. Silakan coba lagi.",
+  },
+  domain_not_allowed: {
+    title: "Email ini bukan akun UB",
+    body: `SATUARA hanya bisa dimasuki dengan akun email resmi UB (${allowedDomainHint}), termasuk untuk admin. Pilih akun UB di jendela login Google, lalu coba lagi.`,
+  },
+  admin_not_registered: {
+    title: "Email tidak terdaftar sebagai admin",
+    body: "Akun Google ini tidak terdaftar sebagai admin SATUARA. Gunakan email admin yang sudah didaftarkan, atau hubungi pengelola sistem.",
+  },
+  email_not_verified: {
+    title: "Email belum terverifikasi",
+    body: "Google belum memverifikasi email akun ini. Gunakan akun email yang sudah aktif dan terverifikasi.",
+  },
+  account_inactive: {
+    title: "Akun dinonaktifkan",
+    body: "Akun konselor ini sedang tidak aktif. Hubungi admin unit layanan bila menurutmu ini keliru.",
   },
 };
-const LOGIN_ERROR_FALLBACK = { title: "Login belum berhasil", body: "Terjadi kendala saat masuk. Coba lagi sebentar lagi." };
+const LOGIN_ERROR_FALLBACK: LoginErrorInfo = { title: "Login belum berhasil", body: "Terjadi kendala saat masuk. Coba lagi sebentar lagi." };
 
 /** Logo "G" Google (warna resmi), hanya dipakai bila penyedia OAuth = Google. */
 function GoogleMark() {
@@ -70,7 +88,17 @@ function LoginCard() {
   const errorCode = params.get("error");
   const loginError = errorCode ? (LOGIN_ERRORS[errorCode] ?? LOGIN_ERROR_FALLBACK) : null;
   const provider = config.oauthProviderName;
+  // Hanya penanda tujuan (datang dari panel admin); peran tetap ditentukan backend.
+  const adminIntent = next === "/admin" || next.startsWith("/admin/");
 
+  // Kembali dari halaman Google lewat tombol Back (bfcache) → aktifkan lagi tombolnya.
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => e.persisted && setBusy(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  // Peran berasal dari backend (/auth/me); halaman ini hanya mengarahkan sesuai peran itu.
   useEffect(() => {
     if (loading || !user) return;
     router.replace(user.role === "konselor" ? "/konselor" : user.role === "admin" ? "/admin" : next);
@@ -105,25 +133,29 @@ function LoginCard() {
           Masuk dengan {provider}
         </Button>
         <p className="text-center text-caption text-ink-soft">
-          Hanya akun email resmi UB ({allowedDomainHint}) yang bisa masuk.
+          {adminIntent
+            ? `Admin masuk dengan akun Google UB (${allowedDomainHint}) yang sudah terdaftar sebagai admin.`
+            : `Hanya akun email resmi UB (${allowedDomainHint}) yang bisa masuk.`}
         </p>
       </div>
       {config.useMock && (
+        // Mode simulasi (tanpa backend): pratinjau tampilan per peran. Terpisah dari
+        // tombol Google di atas, yang selalu menjalankan OAuth sungguhan.
         <div className="flex flex-col gap-1">
-          <p className="text-caption font-medium text-ink-soft">Simulasi: login sungguhan belum tersambung.</p>
+          <p className="text-caption font-medium text-ink-soft">Simulasi: backend belum tersambung, data & login di bawah ini fiktif.</p>
+          <button
+            type="button"
+            onClick={() => authService.demoLoginAs("mahasiswa", next)}
+            className="w-fit cursor-pointer text-caption font-semibold text-on-soft underline-offset-2 hover:underline"
+          >
+            Lihat sebagai mahasiswa (simulasi)
+          </button>
           <button
             type="button"
             onClick={() => authService.demoLoginAs("admin", "/admin")}
             className="w-fit cursor-pointer text-caption font-semibold text-on-soft underline-offset-2 hover:underline"
           >
-            Masuk sebagai admin (simulasi)
-          </button>
-          <button
-            type="button"
-            onClick={() => router.replace(`/login?error=domain_not_allowed&next=${encodeURIComponent(next)}`)}
-            className="w-fit cursor-pointer text-caption font-semibold text-on-soft underline-offset-2 hover:underline"
-          >
-            Coba login dengan email non-UB (simulasi penolakan)
+            Lihat sebagai admin (simulasi)
           </button>
         </div>
       )}
